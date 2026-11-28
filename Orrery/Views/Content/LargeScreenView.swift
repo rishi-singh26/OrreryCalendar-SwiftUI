@@ -109,8 +109,7 @@ struct LargeScreenView: View {
                 .offset(y: 150)
             
             LargeScreenBottomPanel(
-                viewModel: viewModel, snapshot: snapshot, theme: theme,
-                presentSettings: { presentSettings() }
+                viewModel: viewModel, snapshot: snapshot, theme: theme
             )
             .glassOrSurface(glass: .tinted(ThemeColors.controlsBarTint), in: .rect(cornerRadius: 15))
             .clipShape(.rect(cornerRadius: 15))

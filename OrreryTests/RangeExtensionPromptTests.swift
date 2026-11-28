@@ -2,7 +2,7 @@
 //  RangeExtensionPromptTests.swift
 //  OrreryTests
 //
-//  When the "extend the cached range" button and toast show and go, and where the toast goes.
+//  When the "Extend date range" toast shows and goes, and where it goes.
 //
 
 import Testing

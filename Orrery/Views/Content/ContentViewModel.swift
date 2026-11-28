@@ -238,8 +238,8 @@ final class ContentViewModel {
         isNearRangeEdge(dataController: dataController) && !dataController.isAtMaxRange
     }
     
-    /// The single visibility rule for `ExtendRangeButton` and the "Extend date range" toast.
-    /// Both are hidden while `SmallScreenView`'s Settings panel is up;
+    /// The visibility rule for the "Extend date range" toast prompt.
+    /// The prompt is hidden while `SmallScreenView`'s Settings panel is up;
     /// `controlPresentationState` stays `.none` on large screens, so it has no effect there.
     func showsRangeExtensionPrompt(dataController: DataController) -> Bool {
         canSuggestRangeExtension(dataController: dataController) && controlPresentationState != .settings

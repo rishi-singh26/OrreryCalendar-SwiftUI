@@ -2,7 +2,7 @@
 //  ExtendRangeToast.swift
 //  Orrery
 //
-//  Shows the "Extend date range" toast along with `ExtendRangeButton`: when the selected
+//  Shows the "Extend date range" toast when the selected
 //  date comes within 30 days of either end of a cached range that can still grow. Shared
 //  by `SmallScreenView` and `LargeScreenView`.
 //
