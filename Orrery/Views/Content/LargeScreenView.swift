@@ -85,6 +85,7 @@ struct LargeScreenView: View {
         // opened after it's already ready never sees these values change, so it must
         // seed its selection and range thresholds from the current values on mount.
         .contentLifecycle(viewModel: viewModel, observing: .includingCurrentState)
+        .extendRangeToast(viewModel: viewModel) { presentSettings() }
     }
     
     @ViewBuilder
@@ -108,8 +109,7 @@ struct LargeScreenView: View {
                 .offset(y: 150)
             
             LargeScreenBottomPanel(
-                viewModel: viewModel, snapshot: snapshot, theme: theme,
-                presentSettings: { presentSettings() }
+                viewModel: viewModel, snapshot: snapshot, theme: theme
             )
             .glassOrSurface(glass: .tinted(ThemeColors.controlsBarTint), in: .rect(cornerRadius: 15))
             .clipShape(.rect(cornerRadius: 15))

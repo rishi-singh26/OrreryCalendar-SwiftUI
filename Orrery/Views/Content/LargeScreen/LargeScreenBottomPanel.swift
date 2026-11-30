@@ -5,8 +5,7 @@
 
 import SwiftUI
 
-/// `LargeScreenView`'s bottom panel: the "extend range" affordance above either the Planets
-/// panel or the scrub timeline. The surrounding glass/clip/padding is applied by the caller.
+/// `LargeScreenView`'s bottom panel: either the Planets panel or the scrub timeline. The surrounding glass/clip/padding is applied by the caller.
 struct LargeScreenBottomPanel: View {
     @Environment(DataController.self) private var dataController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -14,15 +13,9 @@ struct LargeScreenBottomPanel: View {
     let viewModel: ContentViewModel
     let snapshot: DaySnapshot?
     let theme: ThemeColors
-    let presentSettings: () -> Void
     
     var body: some View {
         VStack {
-            if viewModel.isNearRangeEdge(dataController: dataController) {
-                ExtendRangeButton(theme: theme) {
-                    presentSettings()
-                }
-            }
             
             ZStack {
                 if viewModel.showPlanetsView {

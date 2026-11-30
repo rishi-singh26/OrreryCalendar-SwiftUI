@@ -94,9 +94,9 @@ final class ContentViewModel {
         guard dataController.isReady || autoPlay.isPlaying else { return }
         autoPlay.onReachedEdge = { direction in
             InAppNotificationManager.shared.showNotification(
-                title: "Information",
+                title: nil,
                 message: "Auto Play stopped at the \(direction == .forward ? "end" : "start") of the cached date range",
-                type: .neutral,
+                type: .info,
                 timing: .long,
                 autoDismiss: false
             )
@@ -230,6 +230,19 @@ final class ContentViewModel {
     func isNearRangeEdge(dataController: DataController) -> Bool {
         guard dataController.isReady else { return false }
         return selectedDate < nearStartThreshold || selectedDate > nearEndThreshold
+    }
+    
+    /// Whether the cached range is worth extending from here: the selection is near an edge
+    /// and the range isn't already as large as it gets.
+    func canSuggestRangeExtension(dataController: DataController) -> Bool {
+        isNearRangeEdge(dataController: dataController) && !dataController.isAtMaxRange
+    }
+    
+    /// The visibility rule for the "Extend date range" toast prompt.
+    /// The prompt is hidden while `SmallScreenView`'s Settings panel is up;
+    /// `controlPresentationState` stays `.none` on large screens, so it has no effect there.
+    func showsRangeExtensionPrompt(dataController: DataController) -> Bool {
+        canSuggestRangeExtension(dataController: dataController) && controlPresentationState != .settings
     }
     
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Orrery", category: "Save")

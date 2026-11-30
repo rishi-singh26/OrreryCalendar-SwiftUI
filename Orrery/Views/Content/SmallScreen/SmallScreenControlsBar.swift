@@ -7,7 +7,7 @@
 import SwiftUI
 
 /// `SmallScreenView`'s bottom control bar: the scrubber/controls row, plus whichever overlay
-/// panel `viewModel.controlPresentationState` selects, plus the "extend range" affordance.
+/// panel `viewModel.controlPresentationState` selects.
 /// The surrounding glass/clip/padding is applied by the caller.
 struct SmallScreenControlsBar: View {
     @Environment(DataController.self) private var dataController
@@ -85,14 +85,6 @@ struct SmallScreenControlsBar: View {
             }
             .compositingGroup()
             
-            if viewModel.isNearRangeEdge(dataController: dataController) && viewModel.controlPresentationState != .settings {
-                ExtendRangeButton(theme: theme) {
-                    withAnimation(effectiveAnimation) {
-                        viewModel.controlPresentationState = .settings
-                    }
-                }
-                .transition(panelTransition)
-            }
         }
     }
     
