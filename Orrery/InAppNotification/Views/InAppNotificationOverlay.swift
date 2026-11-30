@@ -74,11 +74,11 @@ private struct WindowSceneFinder: UIViewRepresentable {
     }
 }
 
+/// Internal rather than private so that attaching and closing can be tested.
 @MainActor
-private final class OverlayWindowController {
+final class OverlayWindowController {
     private var overlayWindow: PassthroughWindow?
     private weak var attachedScene: UIWindowScene?
-    private var disconnectObserver: NSObjectProtocol?
     private var activateObserver: NSObjectProtocol?
     /// Identifies this scene's overlay in `InAppNotificationManager`, which routes each
     /// notification to a single window.
@@ -87,20 +87,50 @@ private final class OverlayWindowController {
     /// Bumped when the host goes away, to void attaches that are still pending.
     private var closeCount = 0
     
+    /// Watches the most recently scheduled scene for closing. Separate from the observers
+    /// set up on attaching, because the scene can close before that.
+    private var closeObserver: NSObjectProtocol?
+    private weak var closeObservedHost: UIWindowScene?
+    
     /// Attaches on the next main-actor turn: callers are inside a view update or layout
     /// pass, where the manager changes made by attaching can't be published. Does nothing
-    /// if the host closes in the meantime.
-    func scheduleAttach(to scene: UIWindowScene) {
+    /// if the host closes in the meantime. The returned task lets tests await the attach.
+    @discardableResult
+    func scheduleAttach(to scene: UIWindowScene) -> Task<Void, Never> {
+        observeClose(of: scene)
         let scheduledAt = closeCount
-        Task { @MainActor in
+        return Task { @MainActor in
             guard scheduledAt == closeCount else { return }
             attach(to: scene)
         }
     }
     
+    private func observeClose(of scene: UIWindowScene) {
+        guard closeObservedHost !== scene || closeObserver == nil else { return }
+        stopObservingClose()
+        closeObservedHost = scene
+        closeObserver = NotificationCenter.default.addObserver(
+            forName: UIScene.didDisconnectNotification,
+            object: scene,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.hostDidClose() }
+        }
+    }
+    
+    private func stopObservingClose() {
+        if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
+        closeObserver = nil
+        closeObservedHost = nil
+    }
+    
     private func hostDidClose() {
         closeCount += 1
+        stopObservingClose()
         detach()
+        // `detach` only unregisters an attached overlay. If this one never attached, a
+        // toast may still be waiting for it.
+        InAppNotificationManager.shared.unregisterWindow(windowID)
     }
     
     private func attach(to scene: UIWindowScene) {
@@ -132,13 +162,6 @@ private final class OverlayWindowController {
         window.isUserInteractionEnabled = true
         overlayWindow = window
         
-        disconnectObserver = NotificationCenter.default.addObserver(
-            forName: UIScene.didDisconnectNotification,
-            object: scene,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.hostDidClose() }
-        }
         activateObserver = NotificationCenter.default.addObserver(
             forName: UIScene.didActivateNotification,
             object: scene,
@@ -160,10 +183,7 @@ private final class OverlayWindowController {
         overlayWindow?.isHidden = true
         overlayWindow = nil
         attachedScene = nil
-        for observer in [disconnectObserver, activateObserver] {
-            if let observer { NotificationCenter.default.removeObserver(observer) }
-        }
-        disconnectObserver = nil
+        if let activateObserver { NotificationCenter.default.removeObserver(activateObserver) }
         activateObserver = nil
     }
 }
@@ -249,8 +269,9 @@ private struct WindowFinder: NSViewRepresentable {
     }
 }
 
+/// Internal rather than private so that attaching and closing can be tested.
 @MainActor
-private final class OverlayWindowController {
+final class OverlayWindowController {
     private weak var hostWindow: NSWindow?
     private var panel: OverlayPanel?
     private var observers: [NSObjectProtocol] = []
@@ -262,20 +283,50 @@ private final class OverlayWindowController {
     /// Bumped when the host goes away, to void attaches that are still pending.
     private var closeCount = 0
     
+    /// Watches the most recently scheduled window for closing. Separate from the observers
+    /// set up on attaching, because the window can close before that.
+    private var closeObserver: NSObjectProtocol?
+    private weak var closeObservedHost: NSWindow?
+    
     /// Attaches on the next main-actor turn: callers are inside a view update or layout
     /// pass, where the manager changes made by attaching can't be published. Does nothing
-    /// if the host closes in the meantime.
-    func scheduleAttach(to window: NSWindow) {
+    /// if the host closes in the meantime. The returned task lets tests await the attach.
+    @discardableResult
+    func scheduleAttach(to window: NSWindow) -> Task<Void, Never> {
+        observeClose(of: window)
         let scheduledAt = closeCount
-        Task { @MainActor in
+        return Task { @MainActor in
             guard scheduledAt == closeCount else { return }
             attach(to: window)
         }
     }
     
+    private func observeClose(of window: NSWindow) {
+        guard closeObservedHost !== window || closeObserver == nil else { return }
+        stopObservingClose()
+        closeObservedHost = window
+        closeObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification,
+            object: window,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.hostDidClose() }
+        }
+    }
+    
+    private func stopObservingClose() {
+        if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
+        closeObserver = nil
+        closeObservedHost = nil
+    }
+    
     private func hostDidClose() {
         closeCount += 1
+        stopObservingClose()
         detach()
+        // `detach` only unregisters an attached overlay. If this one never attached, a
+        // toast may still be waiting for it.
+        InAppNotificationManager.shared.unregisterWindow(windowID)
     }
     
     private func attach(to window: NSWindow) {
@@ -323,9 +374,6 @@ private final class OverlayWindowController {
             },
             center.addObserver(forName: NSWindow.didChangeScreenNotification, object: window, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.syncFrame() }
-            },
-            center.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.hostDidClose() }
             },
             center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {

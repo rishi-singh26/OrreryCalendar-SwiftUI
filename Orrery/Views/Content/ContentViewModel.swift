@@ -94,9 +94,9 @@ final class ContentViewModel {
         guard dataController.isReady || autoPlay.isPlaying else { return }
         autoPlay.onReachedEdge = { direction in
             InAppNotificationManager.shared.showNotification(
-                title: "Information",
+                title: nil,
                 message: "Auto Play stopped at the \(direction == .forward ? "end" : "start") of the cached date range",
-                type: .neutral,
+                type: .info,
                 timing: .long,
                 autoDismiss: false
             )
