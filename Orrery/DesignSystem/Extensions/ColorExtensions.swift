@@ -1,5 +1,5 @@
 //
-//  ColorExtenstion.swift
+//  ColorExtensions.swift
 //  Orrery
 //
 //  Created by Rishi Singh on 08/09/26.
