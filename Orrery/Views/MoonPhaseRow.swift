@@ -8,6 +8,30 @@
 
 import SwiftUI
 
+enum MoonHemisphere: CaseIterable {
+    case northern
+    case southern
+
+    /// Short caption shown under the disc.
+    var label: String {
+        switch self {
+        case .northern: "NH"
+        case .southern: "SH"
+        }
+    }
+    
+    var title: String {
+        switch self {
+        case .northern: "Northern Hemisphere"
+        case .southern: "Southern Hemisphere"
+        }
+    }
+
+    /// The Southern Hemisphere sees the Moon flipped left-to-right relative to
+    /// the Northern, which is the orientation `MoonPhaseShape` draws.
+    var isMirrored: Bool { self == .southern }
+}
+
 struct MoonPhaseRow: View {
     let moonPhaseDeg: Double
     let theme: ThemeColors
@@ -44,32 +68,35 @@ struct MoonPhaseRow: View {
     
     var body: some View {
         layout {
-            disc(mirrored: false, label: "NH")
-            disc(mirrored: true, label: "SH")
+            ForEach(MoonHemisphere.allCases, id: \.self) { hemisphere in
+                disc(for: hemisphere)
+            }
         }
         .animation(.easeOut(duration: 0.15), value: sizeMultiplier)
     }
     
-    private func disc(mirrored: Bool, label: String) -> some View {
+    private func disc(for hemisphere: MoonHemisphere) -> some View {
         VStack(spacing: 6) {
             ZStack {
                 Circle().fill(ThemeColors.moonShadow)
                 MoonPhaseShape(fraction: fraction)
                     .fill(ThemeColors.moonLit)
-                    .scaleEffect(x: mirrored ? -1 : 1, y: 1)
+                    .scaleEffect(x: hemisphere.isMirrored ? -1 : 1, y: 1)
             }
             .frame(width: size, height: size)
             .clipShape(Circle())
             
             // Percentage is always shown; compact sizes fold it onto the same
             // line as the abbreviated label instead of stacking it below.
-            HStack(spacing: 4) {
-                Text(label)
-                Text("\(illuminatedPercent)%")
-            }
-            .font(.system(size: 10, design: .rounded))
-            .foregroundStyle(theme.muted)
-            .monospaced()
+            Text("\(hemisphere.label) \(illuminatedPercent)%")
+                .font(.system(size: 10, design: .rounded))
+                .foregroundStyle(theme.muted)
+                .monospaced()
         }
+        // One VoiceOver element per hemisphere, so the "NH"/"SH" shorthand
+        // isn't read out; the percentage stays available as the value.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(hemisphere.title)
+        .accessibilityValue("\(illuminatedPercent)% illuminated")
     }
 }

@@ -54,7 +54,7 @@ struct PolaroidShareView: View {
         .padding(outerPadding)
         .padding(.bottom, 8)
         .background(ThemeColors.polaroidFrame) // fixed cream polaroid frame
-        .clipShape(RoundedRectangle(cornerRadius: outerCornerRadius, style: .continuous))
+        // .clipShape(RoundedRectangle(cornerRadius: outerCornerRadius, style: .continuous))
     }
 }
 
