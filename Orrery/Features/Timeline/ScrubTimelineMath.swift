@@ -2,10 +2,8 @@
 //  ScrubTimelineMath.swift
 //  Orrery
 //
-//  Pure day-offset/`Date` math shared by `ScrubTimelineView` and
-//  `ScrubTimelineNoAnimationView` — identical in both, since they only differ in
-//  how a tick's height/color animates, not in how ticks map to dates. Extracted
-//  here (rather than duplicated per-view) to keep that shared math in one place.
+//  Pure day-offset/`Date` math behind `ScrubTimelineView`, kept apart from the view
+//  so it can be tested on its own.
 //
 
 import Foundation
@@ -32,14 +30,13 @@ enum BoundaryTickFrequency: String, CaseIterable, Identifiable {
     }
     
     /// The single source of truth for the setting's default — used both as the
-    /// `@AppStorage` default (in `ScrubTimelineView`, `ScrubTimelineNoAnimationView`,
-    /// and `SettingsPanel`) and as `persisted`'s fallback below, so the two can't drift
+    /// `@AppStorage` default (in `ScrubTimelineView` and `SettingsPanel`) and as `persisted`'s fallback below, so the two can't drift
     /// apart.
     static let defaultFrequency: BoundaryTickFrequency = .monthly
     
     /// Reads the persisted frequency straight from `UserDefaults`, bypassing the
-    /// `@AppStorage` property-wrapper accessor. Needed in `ScrubTimelineView`'s and
-    /// `ScrubTimelineNoAnimationView`'s custom `init`s: a struct's custom initializer
+    /// `@AppStorage` property-wrapper accessor. Needed in `ScrubTimelineView`'s custom
+    /// `init`: a struct's custom initializer
     /// can't read a property-wrapper-backed property via `self` while another stored
     /// property computed from it (`boundaryIndices`) is still being assigned in that
     /// same initializer.
@@ -162,7 +159,7 @@ enum ScrubTimelineMath {
 extension ScrollPhase {
     /// True while the user's finger is driving the scroll (touch, drag or fling) — as
     /// opposed to `.idle` or `.animating`, the latter being a programmatic scroll.
-    /// The scrub timelines' `scrollIndex` is also set programmatically (when
+    /// The scrub timeline's `scrollIndex` is also set programmatically (when
     /// `selectedDate` changes elsewhere, e.g. auto play), and a deferred write-back of
     /// that stale index would undo the new date — so only user-driven scrolls may write back.
     var isUserDriven: Bool {

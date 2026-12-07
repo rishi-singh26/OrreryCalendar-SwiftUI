@@ -93,11 +93,12 @@ struct PlanetDetailView: View {
                     )
                     .padding(.vertical, 5)
                     
-                    ScrubTimelineNoAnimationView(
+                    ScrubTimelineView(
                         selectedDate: dateBinding,
                         minDate: dataController.startDate,
                         maxDate: dataController.endDate,
-                        theme: theme
+                        theme: theme,
+                        animatesTicks: false
                     )
                     .padding(.bottom, 5)
                 }
