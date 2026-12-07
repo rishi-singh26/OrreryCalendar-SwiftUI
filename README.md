@@ -1,6 +1,6 @@
 <p align="center">
   <picture>
-    <img src="Assets/Primary.png" width="140" style="border-radius: 28px;" alt="Orrery app icon">
+    <img src="docs/images/Primary.png" width="140" style="border-radius: 28px;" alt="Orrery app icon">
   </picture>
 </p>
 
@@ -10,15 +10,15 @@
 ---
 
 <p align="center">
-  <img src="Assets/AppLook-2.png" alt="Orrery app screenshots" width="100%">
+  <img src="docs/images/AppLook-2.png" alt="Orrery app screenshots" width="100%">
 </p>
 
 <p align="center">
-  <img src="Assets/AppLook.png" alt="Orrery app screenshots" width="100%">
+  <img src="docs/images/AppLook.png" alt="Orrery app screenshots" width="100%">
 </p>
 
 <p align="center">
-  <img src="Assets/AppLook-1.png" alt="Orrery app screenshots" width="100%">
+  <img src="docs/images/AppLook-1.png" alt="Orrery app screenshots" width="100%">
 </p>
 
 ## About
@@ -65,13 +65,14 @@ Select the `Orrery` scheme and run it on your simulator or device of choice.
 
 ```
 Orrery/
-├── App/          # App entry point
-├── Astronomy/    # Geometry and shape math for the chart
-├── Data/         # SwiftData models, caching, and the Astronomy Engine bridge
-├── Shared/       # Cross-platform utilities and small reusable views
-├── Theme/        # Colors, appearance, and app storage keys
-└── Views/        # Screens and UI components
-AstronomyEngine/  # Vendored Astronomy Engine (Swift package wrapping the C library)
+├── App/                # App entry point and app storage keys
+├── Core/               # Non-UI logic: astronomy bridge and persistence
+├── Features/           # Screens and feature-specific views and logic
+├── DesignSystem/       # Theme, reusable controls, shapes, and extensions
+├── InAppNotification/  # Self-contained in-app notification overlay
+└── Resources/          # Asset catalog, app icons, and 3D models
+AstronomyEngine/        # Vendored Astronomy Engine (Swift package wrapping the C library)
+docs/images/            # README images
 ```
 
 ## Acknowledgments
