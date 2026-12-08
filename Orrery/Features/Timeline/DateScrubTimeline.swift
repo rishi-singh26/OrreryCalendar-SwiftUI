@@ -2,9 +2,9 @@
 //  DateScrubTimeline.swift
 //  Orrery
 //
-//  Picks the scrub timeline variant shared by `SmallScreenView` and `LargeScreenView`.
+//  Configures the scrub timeline shared by `SmallScreenView` and `LargeScreenView`.
 //  `ScrubTimelineView`'s animated tick fade gets visibly laggy once the cached range spans
-//  more than ±`maxRangeYearsForAnimatedTicks` years; the no-animation variant trades that
+//  more than ±`maxRangeYearsForAnimatedTicks` years; turning `animatesTicks` off trades that
 //  fade for scrolling that stays smooth at any range size.
 //
 
@@ -24,9 +24,9 @@ struct DateScrubTimeline: View {
     
     var body: some View {
         if rangeYears > Self.maxRangeYearsForAnimatedTicks {
-            ScrubTimelineNoAnimationView(selectedDate: $selectedDate, minDate: minDate, maxDate: maxDate, theme: theme)
+            ScrubTimelineView(selectedDate: $selectedDate, minDate: minDate, maxDate: maxDate, theme: theme, animatesTicks: false)
         } else {
-            ScrubTimelineView(selectedDate: $selectedDate, minDate: minDate, maxDate: maxDate, theme: theme)
+            ScrubTimelineView(selectedDate: $selectedDate, minDate: minDate, maxDate: maxDate, theme: theme, animatesTicks: true)
         }
     }
 }

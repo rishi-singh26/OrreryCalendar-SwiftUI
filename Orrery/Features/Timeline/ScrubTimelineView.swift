@@ -5,13 +5,17 @@
 //  Horizontal date scroller (spec §5): a view-aligned, snap-to-day scroll row of tick
 //  marks, one per UTC calendar day between `minDate` and `maxDate`, plus a taller
 //  "boundary" tick at whatever cadence the user has chosen in Settings — Weekly, Every
-//  10/15 Days, or Monthly (see `BoundaryTickFrequency`). The tick(s) nearest the centered
-//  selection grow tall and turn brass; the rest sit short and dim, boundary ticks a
-//  little taller/brighter than the plain days around them. This mirrors the
-//  ScrollView-based tick-picker pattern validated in
-//  TesterApp's `TickPicker` (see that file's comments for why each scroll/animation
-//  piece is shaped the way it is) — same `LazyHStack` + view-aligned `ScrollView` +
-//  `animationRange` fade, just keyed by `Date` instead of a raw `Int` selection.
+//  10/15 Days, or Monthly (see `BoundaryTickFrequency`). This mirrors the
+//  ScrollView-based tick-picker pattern validated in TesterApp's `TickPicker` (see that
+//  file's comments for why each scroll/animation piece is shaped the way it is), just
+//  keyed by `Date` instead of a raw `Int` selection.
+//
+//  `animatesTicks` picks how the selection is shown:
+//  - `true`: the tick(s) nearest the centered selection grow tall and turn brass, fading
+//    back as the selection moves on (`animationRange`).
+//  - `false`: ticks never animate, and a static marker at the center shows the selection.
+//    The animated fade gets visibly laggy over large ranges (tens of thousands of ticks
+//    scrolling past), so `DateScrubTimeline` turns it off there.
 //
 //  Performance note: which ticks are boundary ticks is precomputed once into
 //  `boundaryIndices` (recomputed when `minDate`/`maxDate`/`boundaryTickFrequency`
@@ -19,9 +23,7 @@
 //  `Calendar` calls regardless of how many days are in range. Per-tick rendering then
 //  does a plain `Set` lookup, no `Calendar` work, so it stays cheap for the dozens of
 //  ticks the `LazyHStack` actually renders on every scroll-driven redraw. The
-//  day-offset/`Date` conversions and the boundary walks themselves live in
-//  `ScrubTimelineMath`, shared with `ScrubTimelineNoAnimationView` since they're
-//  identical in both.
+//  day-offset/`Date` conversions and the boundary walks live in `ScrubTimelineMath`.
 //
 //  Scrolling is handled entirely by the native `ScrollView` (trackpad, mouse wheel, and
 //  touch all work out of the box on both platforms), so `selectedDate` is updated
@@ -35,6 +37,7 @@ struct ScrubTimelineView: View {
     let minDate: Date
     let maxDate: Date
     let theme: ThemeColors
+    let animatesTicks: Bool
     
     private let tickWidth: CGFloat = 2
     private let tickHeight: CGFloat = 30
@@ -46,14 +49,14 @@ struct ScrubTimelineView: View {
     
     /// User-facing cadence for boundary ticks (see `BoundaryTickFrequency`), persisted
     /// across launches. Declared directly on this view — rather than threaded in via
-    /// `init` — since it's only ever consumed here and in
-    /// `ScrubTimelineNoAnimationView`, matching this app's convention of declaring
-    /// `@AppStorage` directly on whichever view(s) actually need a setting.
+    /// `init` — since it's only ever consumed here, matching this app's convention of
+    /// declaring `@AppStorage` directly on whichever view(s) actually need a setting.
     @AppStorage(AppStorageKeys.boundaryTickFrequency) private var boundaryTickFrequency: BoundaryTickFrequency = .defaultFrequency
     
     @State private var scrollIndex: Int
     @State private var scrollPosition: Int?
     @State private var scrollPhase: ScrollPhase = .idle
+    /// Span of ticks the fade animates across. Only read when `animatesTicks` is true.
     @State private var animationRange: ClosedRange<Int>
     @State private var isInitialSetupDone = false
     
@@ -89,11 +92,12 @@ struct ScrubTimelineView: View {
     /// stored property is assigned, and `boundaryIndices` (computed from that
     /// frequency) is one of the properties this very initializer is still in the
     /// middle of assigning.
-    init(selectedDate: Binding<Date>, minDate: Date, maxDate: Date, theme: ThemeColors) {
+    init(selectedDate: Binding<Date>, minDate: Date, maxDate: Date, theme: ThemeColors, animatesTicks: Bool) {
         self._selectedDate = selectedDate
         self.minDate = minDate
         self.maxDate = maxDate
         self.theme = theme
+        self.animatesTicks = animatesTicks
         
         let dayCount = ScrubTimelineMath.dayCount(minDate: minDate, maxDate: maxDate)
         let safeIndex = ScrubTimelineMath.index(for: selectedDate.wrappedValue, minDate: minDate, dayCount: dayCount)
@@ -129,6 +133,15 @@ struct ScrubTimelineView: View {
         .scrollIndicators(.hidden)
         .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
         .scrollPosition(id: $scrollPosition, anchor: .center)
+        // Without the tick animation, a static marker at the viewport's center shows
+        // the selection — the point the view-aligned scroll behavior snaps to.
+        .overlay(alignment: .center) {
+            if !animatesTicks {
+                Rectangle()
+                    .fill(Color.accentColor)
+                    .frame(width: tickWidth, height: tickHeight)
+            }
+        }
         // Centering the first/last tick under the selection point. Clamped to
         // a minimum of 0 — before `containerWidth` is measured (still 0 on
         // the first layout pass) this would otherwise go negative, which
@@ -175,7 +188,11 @@ struct ScrubTimelineView: View {
             // In some rare instances the view aligned target behaviour will not
             // center the item; this works it out.
             if newPhase == .idle && scrollPosition != scrollIndex {
-                withAnimation(animation) {
+                if animatesTicks {
+                    withAnimation(animation) {
+                        scrollPosition = scrollIndex
+                    }
+                } else {
                     scrollPosition = scrollIndex
                 }
             }
@@ -222,19 +239,28 @@ struct ScrubTimelineView: View {
     // Tick View
     @ViewBuilder
     private func tickView(_ index: Int) -> some View {
-        let isInside = animationRange.contains(index)
         let isBoundary = boundaryIndices.contains(index)
-        let fillColor: Color = isInside ? .accentColor : theme.ink.opacity(isBoundary ? 0.6 : 0.35)
-        let heightProgress: CGFloat = isInside ? 1 : (isBoundary ? majorHeightProgress : minorHeightProgress)
         
-        Rectangle()
+        if animatesTicks {
+            let isInside = animationRange.contains(index)
+            tick(isBoundary: isBoundary, isSelected: isInside)
+                .animation(isInside || !isInitialSetupDone ? .none : animation, value: isInside)
+        } else {
+            tick(isBoundary: isBoundary, isSelected: false)
+        }
+    }
+    
+    private func tick(isBoundary: Bool, isSelected: Bool) -> some View {
+        let fillColor: Color = isSelected ? .accentColor : theme.ink.opacity(isBoundary ? 0.6 : 0.35)
+        let heightProgress: CGFloat = isSelected ? 1 : (isBoundary ? majorHeightProgress : minorHeightProgress)
+        
+        return Rectangle()
             .fill(fillColor)
             .frame(
                 width: tickWidth,
                 height: tickHeight * heightProgress
             )
             .frame(width: tickSlotWidth, height: tickHeight, alignment: .bottom)
-            .animation(isInside || !isInitialSetupDone ? .none : animation, value: isInside)
     }
     
     private func updateScrollPosition(for date: Date) {

@@ -33,7 +33,7 @@ struct LargeScreenBottomPanel: View {
                 
                 // Kept mounted only once `snapshot` exists — same as `SmallScreenView`'s
                 // scrub timeline — so its one-shot initial-position setup (see
-                // `ScrubTimelineView`/`ScrubTimelineNoAnimationView`) always sees the
+                // `ScrubTimelineView`) always sees the
                 // cached range's final `minDate`/`maxDate`, not the placeholder values
                 // `DataController` reports before it's ready.
                 if snapshot != nil {

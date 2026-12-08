@@ -30,7 +30,6 @@ final class DataController {
     private var snapshots: [DaySnapshot] = []
     private var packedDataCache = Data()
     private let io: DataStoreIO
-    private var computeTask: Task<Void, Never>?
     private var bootstrapTask: Task<Void, Never>?
     
     /// Years currently covered on each side of today, rounded down — used to render
@@ -150,25 +149,27 @@ final class DataController {
     /// Ignored while a computation is already in flight; the Settings range control
     /// disables itself using `isComputing` so a second one can't be launched from the
     /// UI, and this guard backstops that.
-    func extendRange(toYears years: Int) {
-        guard !isComputing else { return }
+    ///
+    /// Returns the task doing the work, or `nil` if nothing was started.
+    @discardableResult
+    func extendRange(toYears years: Int) -> Task<Void, Never>? {
+        guard !isComputing else { return nil }
         let years = clampedYears(years)
         let today = UTCDay.todayAsUTCMidnight()
         guard
             let requestedStart = UTCDay.calendar.date(byAdding: .year, value: -years, to: today),
             let requestedEnd = UTCDay.calendar.date(byAdding: .year, value: years, to: today)
-                else { return }
+                else { return nil }
         
         guard isReady else {
-            computeTask = Task { await self.computeFullRange(start: requestedStart, end: requestedEnd) }
-            return
+            return startComputing { await $0.computeFullRange(start: requestedStart, end: requestedEnd) }
         }
         
         let newStart = min(requestedStart, startDate)
         let newEnd = max(requestedEnd, endDate)
-        guard newStart < startDate || newEnd > endDate else { return } // already fully covered
+        guard newStart < startDate || newEnd > endDate else { return nil } // already fully covered
         
-        computeTask = Task { await self.splice(newStart: newStart, newEnd: newEnd) }
+        return startComputing { await $0.reconcile(newStart: newStart, newEnd: newEnd) }
     }
     
     /// Sets the cached range to exactly ±`years` around today — growing it (like
@@ -192,20 +193,25 @@ final class DataController {
                 else { return nil }
         
         guard isReady else {
-            let task = Task { await self.computeFullRange(start: requestedStart, end: requestedEnd) }
-            computeTask = task
-            return task
+            return startComputing { await $0.computeFullRange(start: requestedStart, end: requestedEnd) }
         }
         
         guard requestedStart != startDate || requestedEnd != endDate else { return nil } // already exactly this range
         
-        let task = Task { await self.reconcile(newStart: requestedStart, newEnd: requestedEnd) }
-        computeTask = task
-        return task
+        return startComputing { await $0.reconcile(newStart: requestedStart, newEnd: requestedEnd) }
     }
     
     private func clampedYears(_ years: Int) -> Int {
         min(max(years, Self.minRangeYears), Self.maxRangeYears)
+    }
+    
+    /// Marks the controller busy before creating the task. A task doesn't start until the
+    /// caller suspends, so setting `isComputing` inside it would let a second range change
+    /// slip past the guard and run alongside the first.
+    @discardableResult
+    private func startComputing(_ work: @escaping @MainActor (DataController) async -> Void) -> Task<Void, Never> {
+        isComputing = true
+        return Task { await work(self) }
     }
     
     /// Delays clearing `isComputing` by 2s so the UI's computing indicator stays visible
@@ -228,18 +234,7 @@ final class DataController {
         isComputing = true
         lastErrorMessage = nil
         do {
-            let packed = try await Task.detached(priority: .userInitiated) {
-                try PlanetEngineClient.computePackedData(fromUTCDay: start, throughUTCDay: end)
-            }.value
-            let count = try UTCDay.dayCount(from: start, to: end) + 1
-            try await io.replaceStore(startDate: start, endDate: end, dayCount: count, packedData: packed)
-            await apply(StoreSnapshot(
-                startDate: start, endDate: end, dayCount: count,
-                bodies: PlanetEngineClient.bodyNames, bytesPerDay: PlanetEngineClient.bytesPerDay,
-                distanceScale: PlanetEngineClient.distanceScale, angleScale: PlanetEngineClient.angleScale,
-                moonPhaseScale: PlanetEngineClient.moonPhaseScale, packedData: packed,
-                formatVersion: PlanetDataStore.currentFormatVersion
-            ))
+            try await rebuildStore(from: start, through: end, reusing: nil)
             isReady = true
         } catch {
             // Disk-write / compute failure: keep whatever was previously cached (untouched,
@@ -250,186 +245,46 @@ final class DataController {
         await finishComputing()
     }
     
-    private func splice(newStart: Date, newEnd: Date) async {
+    /// Changes the cached range to `newStart...newEnd`, growing or shrinking it. Only the
+    /// days that aren't cached yet are computed.
+    private func reconcile(newStart: Date, newEnd: Date) async {
         isComputing = true
         lastErrorMessage = nil
-        let existingStart = startDate
-        let existingEnd = endDate
-        let existingPacked = packedDataCache
+        let cached = PackedPlanetData.Cached(startDate: startDate, endDate: endDate, dayCount: dayCount, data: packedDataCache)
         do {
-            var beforeData = Data()
-            if newStart < existingStart {
-                let beforeEnd = UTCDay.previousDay(before: existingStart)
-                beforeData = try await Task.detached(priority: .userInitiated) {
-                    try PlanetEngineClient.computePackedData(fromUTCDay: newStart, throughUTCDay: beforeEnd)
-                }.value
-            }
-            
-            var afterData = Data()
-            if newEnd > existingEnd {
-                let afterStart = UTCDay.nextDay(after: existingEnd)
-                afterData = try await Task.detached(priority: .userInitiated) {
-                    try PlanetEngineClient.computePackedData(fromUTCDay: afterStart, throughUTCDay: newEnd)
-                }.value
-            }
-            
-            var fullBlob = Data(capacity: beforeData.count + existingPacked.count + afterData.count)
-            fullBlob.append(beforeData)
-            fullBlob.append(existingPacked)
-            fullBlob.append(afterData)
-            
-            let count = try UTCDay.dayCount(from: newStart, to: newEnd) + 1
-            try await io.replaceStore(startDate: newStart, endDate: newEnd, dayCount: count, packedData: fullBlob)
-            await apply(StoreSnapshot(
-                startDate: newStart, endDate: newEnd, dayCount: count,
-                bodies: PlanetEngineClient.bodyNames, bytesPerDay: PlanetEngineClient.bytesPerDay,
-                distanceScale: PlanetEngineClient.distanceScale, angleScale: PlanetEngineClient.angleScale,
-                moonPhaseScale: PlanetEngineClient.moonPhaseScale, packedData: fullBlob,
-                formatVersion: PlanetDataStore.currentFormatVersion
-            ))
+            try await rebuildStore(from: newStart, through: newEnd, reusing: cached)
         } catch {
             lastErrorMessage = error.localizedDescription
         }
         await finishComputing()
     }
     
-    /// Like `splice`, but for `setRange`: computes whatever prefix/suffix isn't already
-    /// cached, and — the difference from `splice` — keeps only the slice of the existing
-    /// blob that overlaps `newStart...newEnd`, dropping everything outside it. That
-    /// overlap slice is what makes this correct as a shrink as well as a grow: when
-    /// `newStart`/`newEnd` are inside the existing range, the "missing" prefix/suffix
-    /// are both empty and the kept slice is a strict sub-range of what's cached.
-    private func reconcile(newStart: Date, newEnd: Date) async {
-        isComputing = true
-        lastErrorMessage = nil
-        let existingStart = startDate
-        let existingEnd = endDate
-        let existingPacked = packedDataCache
-        let bytesPerDay = PlanetEngineClient.bytesPerDay
-        // A blob whose size doesn't match its day count can't be sliced by day offset;
-        // treat it like "no overlap" so the range is recomputed rather than spliced.
-        let existingBlobIsConsistent = existingPacked.count == dayCount * bytesPerDay
-        
-        // The part of the existing blob still wanted: its overlap with `newStart...newEnd`.
-        // Normally non-empty, since both ranges are anchored on "today" — but if the app
-        // sat unused for longer than either range spans, "today" can move past the whole
-        // existing range, leaving no overlap at all. That case is handled separately below
-        // rather than falling through the prefix/suffix math, which assumes the missing
-        // piece borders the existing range and would otherwise pull in the gap between
-        // the two ranges as well as the target range itself.
-        let overlapStart = max(newStart, existingStart)
-        let overlapEnd = min(newEnd, existingEnd)
-        let hasOverlap = existingBlobIsConsistent && overlapStart <= overlapEnd
-        
-        do {
-            var beforeData = Data()
-            var afterData = Data()
-            var keptData = Data()
-            
-            if hasOverlap {
-                if newStart < existingStart {
-                    let beforeEnd = UTCDay.previousDay(before: existingStart)
-                    beforeData = try await Task.detached(priority: .userInitiated) {
-                        try PlanetEngineClient.computePackedData(fromUTCDay: newStart, throughUTCDay: beforeEnd)
-                    }.value
-                }
-                
-                if newEnd > existingEnd {
-                    let afterStart = UTCDay.nextDay(after: existingEnd)
-                    afterData = try await Task.detached(priority: .userInitiated) {
-                        try PlanetEngineClient.computePackedData(fromUTCDay: afterStart, throughUTCDay: newEnd)
-                    }.value
-                }
-                
-                let startOffset = try UTCDay.dayCount(from: existingStart, to: overlapStart)
-                let overlapDayCount = try UTCDay.dayCount(from: overlapStart, to: overlapEnd) + 1
-                let byteStart = existingPacked.startIndex + startOffset * bytesPerDay
-                let byteEnd = byteStart + overlapDayCount * bytesPerDay
-                guard byteStart >= existingPacked.startIndex, byteEnd <= existingPacked.endIndex else {
-                    throw DataLayerError(message: "cached planet data does not cover its recorded range")
-                }
-                keptData = existingPacked.subdata(in: byteStart..<byteEnd)
-            } else {
-                // No overlap with what's cached — nothing to reuse, so compute the
-                // whole new range fresh (same as a first-time `computeFullRange`).
-                afterData = try await Task.detached(priority: .userInitiated) {
-                    try PlanetEngineClient.computePackedData(fromUTCDay: newStart, throughUTCDay: newEnd)
-                }.value
-            }
-            
-            var fullBlob = Data(capacity: beforeData.count + keptData.count + afterData.count)
-            fullBlob.append(beforeData)
-            fullBlob.append(keptData)
-            fullBlob.append(afterData)
-            
-            let count = try UTCDay.dayCount(from: newStart, to: newEnd) + 1
-            try await io.replaceStore(startDate: newStart, endDate: newEnd, dayCount: count, packedData: fullBlob)
-            await apply(StoreSnapshot(
-                startDate: newStart, endDate: newEnd, dayCount: count,
-                bodies: PlanetEngineClient.bodyNames, bytesPerDay: PlanetEngineClient.bytesPerDay,
-                distanceScale: PlanetEngineClient.distanceScale, angleScale: PlanetEngineClient.angleScale,
-                moonPhaseScale: PlanetEngineClient.moonPhaseScale, packedData: fullBlob,
-                formatVersion: PlanetDataStore.currentFormatVersion
-            ))
-        } catch {
-            lastErrorMessage = error.localizedDescription
-        }
-        await finishComputing()
+    /// Assembles the blob for `start...end` off the main actor, persists it, then publishes it.
+    private func rebuildStore(from start: Date, through end: Date, reusing cached: PackedPlanetData.Cached?) async throws {
+        let packed = try await Task.detached(priority: .userInitiated) {
+            try PackedPlanetData.assemble(from: start, through: end, reusing: cached)
+        }.value
+        let count = try UTCDay.dayCount(from: start, to: end) + 1
+        try await io.replaceStore(startDate: start, endDate: end, dayCount: count, packedData: packed)
+        await apply(StoreSnapshot(
+            startDate: start, endDate: end, dayCount: count,
+            bodies: PlanetEngineClient.bodyNames, bytesPerDay: PlanetEngineClient.bytesPerDay,
+            distanceScale: PlanetEngineClient.distanceScale, angleScale: PlanetEngineClient.angleScale,
+            moonPhaseScale: PlanetEngineClient.moonPhaseScale, packedData: packed,
+            formatVersion: PlanetDataStore.currentFormatVersion
+        ))
     }
     
     private func apply(_ snapshot: StoreSnapshot) async {
         // Decode before publishing anything, so `snapshot(for:)` never sees the new
         // `startDate` paired with the previous range's `snapshots` array.
         let decoded = await Task.detached(priority: .userInitiated) {
-            Self.decode(snapshot)
+            PackedPlanetData.decode(snapshot)
         }.value
         startDate = snapshot.startDate
         endDate = snapshot.endDate
         dayCount = snapshot.dayCount
         packedDataCache = snapshot.packedData
         snapshots = decoded
-    }
-    
-    /// Pure decode, safe to run off the main actor. Guards against a truncated/corrupt
-    /// blob at the array boundary by stopping cleanly rather than trapping.
-    nonisolated private static func decode(_ snapshot: StoreSnapshot) -> [DaySnapshot] {
-        guard snapshot.dayCount > 0 else { return [] }
-        var result: [DaySnapshot] = []
-        result.reserveCapacity(snapshot.dayCount)
-        let data = snapshot.packedData
-        
-        for day in 0..<snapshot.dayCount {
-            guard let date = UTCDay.calendar.date(byAdding: .day, value: day, to: snapshot.startDate) else {
-                break
-            }
-            var offset = day * snapshot.bytesPerDay
-            var planets: [PlanetValue] = []
-            planets.reserveCapacity(snapshot.bodies.count)
-            var truncated = false
-            
-            for name in snapshot.bodies {
-                guard
-                    let rawDistance = data.readUInt16LE(at: offset),
-                    let rawAngle = data.readUInt16LE(at: offset + 2)
-                        else {
-                    truncated = true
-                    break
-                }
-                offset += 4
-                planets.append(PlanetValue(
-                    name: name,
-                    distanceAU: Double(rawDistance) / snapshot.distanceScale,
-                    angleDeg: Double(rawAngle) / snapshot.angleScale
-                ))
-            }
-            
-            guard !truncated, let rawMoon = data.readUInt16LE(at: offset) else { break }
-            result.append(DaySnapshot(
-                date: date,
-                planets: planets,
-                moonPhaseDeg: Double(rawMoon) / snapshot.moonPhaseScale
-            ))
-        }
-        return result
     }
 }
