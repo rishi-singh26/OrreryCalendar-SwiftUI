@@ -149,25 +149,27 @@ final class DataController {
     /// Ignored while a computation is already in flight; the Settings range control
     /// disables itself using `isComputing` so a second one can't be launched from the
     /// UI, and this guard backstops that.
-    func extendRange(toYears years: Int) {
-        guard !isComputing else { return }
+    ///
+    /// Returns the task doing the work, or `nil` if nothing was started.
+    @discardableResult
+    func extendRange(toYears years: Int) -> Task<Void, Never>? {
+        guard !isComputing else { return nil }
         let years = clampedYears(years)
         let today = UTCDay.todayAsUTCMidnight()
         guard
             let requestedStart = UTCDay.calendar.date(byAdding: .year, value: -years, to: today),
             let requestedEnd = UTCDay.calendar.date(byAdding: .year, value: years, to: today)
-                else { return }
+                else { return nil }
         
         guard isReady else {
-            startComputing { await $0.computeFullRange(start: requestedStart, end: requestedEnd) }
-            return
+            return startComputing { await $0.computeFullRange(start: requestedStart, end: requestedEnd) }
         }
         
         let newStart = min(requestedStart, startDate)
         let newEnd = max(requestedEnd, endDate)
-        guard newStart < startDate || newEnd > endDate else { return } // already fully covered
+        guard newStart < startDate || newEnd > endDate else { return nil } // already fully covered
         
-        startComputing { await $0.splice(newStart: newStart, newEnd: newEnd) }
+        return startComputing { await $0.splice(newStart: newStart, newEnd: newEnd) }
     }
     
     /// Sets the cached range to exactly ±`years` around today — growing it (like
