@@ -30,7 +30,6 @@ final class DataController {
     private var snapshots: [DaySnapshot] = []
     private var packedDataCache = Data()
     private let io: DataStoreIO
-    private var computeTask: Task<Void, Never>?
     private var bootstrapTask: Task<Void, Never>?
     
     /// Years currently covered on each side of today, rounded down — used to render
@@ -160,7 +159,7 @@ final class DataController {
                 else { return }
         
         guard isReady else {
-            computeTask = Task { await self.computeFullRange(start: requestedStart, end: requestedEnd) }
+            startComputing { await $0.computeFullRange(start: requestedStart, end: requestedEnd) }
             return
         }
         
@@ -168,7 +167,7 @@ final class DataController {
         let newEnd = max(requestedEnd, endDate)
         guard newStart < startDate || newEnd > endDate else { return } // already fully covered
         
-        computeTask = Task { await self.splice(newStart: newStart, newEnd: newEnd) }
+        startComputing { await $0.splice(newStart: newStart, newEnd: newEnd) }
     }
     
     /// Sets the cached range to exactly ±`years` around today — growing it (like
@@ -192,20 +191,25 @@ final class DataController {
                 else { return nil }
         
         guard isReady else {
-            let task = Task { await self.computeFullRange(start: requestedStart, end: requestedEnd) }
-            computeTask = task
-            return task
+            return startComputing { await $0.computeFullRange(start: requestedStart, end: requestedEnd) }
         }
         
         guard requestedStart != startDate || requestedEnd != endDate else { return nil } // already exactly this range
         
-        let task = Task { await self.reconcile(newStart: requestedStart, newEnd: requestedEnd) }
-        computeTask = task
-        return task
+        return startComputing { await $0.reconcile(newStart: requestedStart, newEnd: requestedEnd) }
     }
     
     private func clampedYears(_ years: Int) -> Int {
         min(max(years, Self.minRangeYears), Self.maxRangeYears)
+    }
+    
+    /// Marks the controller busy before creating the task. A task doesn't start until the
+    /// caller suspends, so setting `isComputing` inside it would let a second range change
+    /// slip past the guard and run alongside the first.
+    @discardableResult
+    private func startComputing(_ work: @escaping @MainActor (DataController) async -> Void) -> Task<Void, Never> {
+        isComputing = true
+        return Task { await work(self) }
     }
     
     /// Delays clearing `isComputing` by 2s so the UI's computing indicator stays visible
