@@ -50,8 +50,14 @@ struct DuoControlsPane: View {
     let viewModel: ContentViewModel
     let snapshot: DaySnapshot?
     let theme: ThemeColors
+    /// Set while the panel the timeline card grows into is open.
+    let isTimelineHidden: Bool
+    /// Reports the timeline card's global frame, where the planet panel grows from.
+    let onTimelineFrameChange: (CGRect) -> Void
 
     @AppStorage(AppStorageKeys.moonSizeScrub) private var moonSizeScrub: Double = 0.5
+    /// Whether the space above the timeline is wider than tall.
+    @State private var isMoonAreaWide = true
 
     var body: some View {
         VStack(spacing: 8) {
@@ -59,16 +65,26 @@ struct DuoControlsPane: View {
                 if let snapshot {
                     MoonPhaseRow(
                         moonPhaseDeg: snapshot.moonPhaseDeg, theme: theme,
-                        sizeMultiplier: viewModel.moonSizeMultiplier(forScrub: moonSizeScrub)
+                        sizeMultiplier: viewModel.moonSizeMultiplier(forScrub: moonSizeScrub),
+                        horizontal: isMoonAreaWide
                     )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // As on the large screen: a column in a tall space, a row in a wide one.
+            .onGeometryChange(for: Bool.self) {
+                $0.size.width > $0.size.height
+            } action: {
+                isMoonAreaWide = $0
+            }
 
             timeline
                 .padding(.vertical, 8)
                 .glassOrSurface(glass: .tinted(ThemeColors.controlsBarTint), in: .rect(cornerRadius: 24))
                 .clipShape(.rect(cornerRadius: 24))
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onTimelineFrameChange($0) }
+                .opacity(isTimelineHidden ? 0 : 1)
+                .accessibilityHidden(isTimelineHidden)
                 .padding(.horizontal, 8)
         }
         .padding(.bottom, 8)

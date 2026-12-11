@@ -8,8 +8,9 @@
 //    side when the area is wider than tall, stacks them otherwise, and keeps them clear of
 //    the fold when the device is partially open.
 //  - Actions are standard toolbar items, so the system can move them to the side.
-//  - The date picker is a popover; saved dates, settings and planets are sheets. The
-//    system keeps both clear of the fold.
+//  - The date picker is a popover, which the system keeps clear of the fold.
+//  - Planet details, saved dates and settings are a panel over everything but the toolbar
+//    (`DuoPanel`). On the inner display, saved dates and settings take only the trailing side.
 //
 
 #if os(iOS)
@@ -28,10 +29,22 @@ struct DuoScreenView: View {
     @AppStorage(AppStorageKeys.autoPlayEnabled) private var autoPlayEnabled = true
 
     @State private var viewModel = ContentViewModel()
+    @State private var timelineFrame = CGRect.zero
+    @State private var isInnerDisplay = false
+
+    /// Width of the saved dates and settings panel on the inner display.
+    private let narrowPanelWidth: CGFloat = 420
+    /// The inner display's content is longer than this on both sides; the outer display's isn't.
+    private let innerDisplayMinLength: CGFloat = 550
 
     var body: some View {
         let snapshot = dataController.snapshot(for: viewModel.selectedDate)
         ThemeReader { theme, colorScheme in
+            let state = viewModel.controlPresentationState
+            // `nil` covers the whole width: planet details, and everything on the outer display.
+            let panelWidth = isInnerDisplay && state != .planets ? narrowPanelWidth : nil
+            let isContentCovered = state.isDuoPanel && panelWidth == nil
+
             // The navigation container goes around the arrangement view, never inside it.
             NavigationStack {
                 ArrangementView {
@@ -39,13 +52,28 @@ struct DuoScreenView: View {
                         // Side by side, the chart gets the larger share.
                         .splitArrangementLayoutRatio(idealHorizontal: 0.58)
                 } secondary: {
-                    DuoControlsPane(viewModel: viewModel, snapshot: snapshot, theme: theme)
+                    DuoControlsPane(viewModel: viewModel, snapshot: snapshot, theme: theme, isTimelineHidden: state.isDuoPanel) { timelineFrame = $0 }
                         // Stacked, the controls get the height they need and the chart the rest.
                         .splitArrangementLayoutSize(minHeight: DuoControlsPane.minStackedHeight, idealHeight: DuoControlsPane.minStackedHeight)
                 }
                 .arrangementViewStyle(.split)
+                // Only the bottom: the other safe area edges keep it clear of the toolbar.
+                .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .leading) {
                     DuoEdgeNotches(viewModel: viewModel, theme: theme)
+                }
+                .onGeometryChange(for: Bool.self) {
+                    min($0.size.width, $0.size.height) > innerDisplayMinLength
+                } action: {
+                    isInnerDisplay = $0
+                }
+                // Hide what the panel covers, so the timeline card's corner doesn't
+                // show past the panel's rounder one, and keep VoiceOver off it.
+                .opacity(isContentCovered ? 0 : 1)
+                .accessibilityHidden(isContentCovered)
+                // Inside the navigation stack, so the panel stops at the toolbar.
+                .overlay {
+                    DuoPanel(viewModel: viewModel, theme: theme, colorScheme: colorScheme, sourceFrame: timelineFrame, width: panelWidth)
                 }
                 // The background runs under the bars and camera; content stays in the safe area.
                 .background { BackgroundView().ignoresSafeArea() }
@@ -65,13 +93,14 @@ struct DuoScreenView: View {
                 }
                 .toolbarTitleDisplayMode(.inline)
             }
-            .duoSheets(viewModel: viewModel, theme: theme)
         }
         // `.includingCurrentState` because this view replaces `SmallScreenView` after
         // launch, possibly once the controller is already ready.
         .contentLifecycle(viewModel: viewModel, observing: .includingCurrentState)
         .extendRangeToast(viewModel: viewModel) {
-            viewModel.controlPresentationState = .settings
+            withAnimation(viewModel.effectiveAnimation(reduceMotion: reduceMotion)) {
+                viewModel.controlPresentationState = .settings
+            }
         }
     }
 }

@@ -85,7 +85,9 @@ struct DuoToolbar: ToolbarContent {
             .disabled(!dataController.isReady)
 
             Button("Saved Dates", systemImage: "list.bullet") {
-                viewModel.controlPresentationState = .savedItems
+                withAnimation(animation) {
+                    viewModel.controlPresentationState = .savedItems
+                }
             }
 
             if let snapshot {
@@ -99,11 +101,15 @@ struct DuoToolbar: ToolbarContent {
 
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button("Planets", systemImage: "globe") {
-                viewModel.controlPresentationState = .planets
+                withAnimation(animation) {
+                    viewModel.controlPresentationState = .planets
+                }
             }
 
             Button("Settings", systemImage: "slider.horizontal.3") {
-                viewModel.controlPresentationState = .settings
+                withAnimation(animation) {
+                    viewModel.controlPresentationState = .settings
+                }
             }
         }
         .visibilityPriority(.low)

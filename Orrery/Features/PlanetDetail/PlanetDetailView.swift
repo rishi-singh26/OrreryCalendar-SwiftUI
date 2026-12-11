@@ -18,12 +18,9 @@ struct PlanetDetailView: View {
     /// Share of the height the 3D model takes in a tall layout. `nil` keeps the fixed
     /// 400pt, which is too much for a short display such as iPhone Duo's outer one.
     private let modelHeightFraction: CGFloat?
-    /// Safe area edges the top gradient runs into. Empty by default. The title and
-    /// buttons stay inside the safe area either way.
-    private let gradientIgnoredSafeAreaEdges: Edge.Set
-    /// Lets whatever is behind the view show through the measurement rows, such as a
-    /// glass sheet.
-    private let clearsRowBackgrounds: Bool
+    /// Set when drawn on glass: the measurement rows get no background, so it shows
+    /// through, and fixed side margins, which the list otherwise drops beside a toolbar.
+    private let isOnGlass: Bool
     
     @Environment(DataController.self) private var dataController
     @Environment(\.colorScheme) private var colorScheme
@@ -43,10 +40,9 @@ struct PlanetDetailView: View {
     /// on every reopen.
     @State private var localDate: Date
     
-    init(selectedDate: Binding<Date>, theme: ThemeColors, onClose: @escaping () -> Void, modelHeightFraction: CGFloat? = nil, gradientIgnoredSafeAreaEdges: Edge.Set = [], clearsRowBackgrounds: Bool = false) {
+    init(selectedDate: Binding<Date>, theme: ThemeColors, onClose: @escaping () -> Void, modelHeightFraction: CGFloat? = nil, isOnGlass: Bool = false) {
         self.modelHeightFraction = modelHeightFraction
-        self.gradientIgnoredSafeAreaEdges = gradientIgnoredSafeAreaEdges
-        self.clearsRowBackgrounds = clearsRowBackgrounds
+        self.isOnGlass = isOnGlass
         self._selectedDate = selectedDate
         self.theme = theme
         self.onClose = onClose
@@ -126,7 +122,6 @@ struct PlanetDetailView: View {
                     startPoint: .top, endPoint: .bottom
                 )
                 .frame(height: 80)
-                .ignoresSafeArea(edges: gradientIgnoredSafeAreaEdges)
             }
             .overlay(alignment: .topLeading) {
                 let font: Font = DeviceType.isIphone ? .subheadline : .title
@@ -179,10 +174,25 @@ struct PlanetDetailView: View {
             }
             .padding(.vertical, DeviceType.isMac ? 5 : 0)
             .iOS18ListRowClearBackground()
-            .listRowBackground(clearsRowBackgrounds ? Color.clear : nil)
+            .listRowBackground(isOnGlass ? Color.clear : nil)
+            .listRowInsets(isOnGlass ? EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16) : nil)
+            .insetSeparatorTrailing(isOnGlass)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+    }
+}
+
+private extension View {
+    /// Ends the row's separator with its content, rather than at the list's trailing edge,
+    /// so it's inset the same on both sides.
+    @ViewBuilder
+    func insetSeparatorTrailing(_ isInset: Bool) -> some View {
+        if isInset {
+            alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
+        } else {
+            self
+        }
     }
 }
 
