@@ -14,7 +14,11 @@ struct ContentView: View {
     var body: some View {
 #if os (iOS)
         if DeviceType.isIphone {
-            SmallScreenView()
+            if #available(iOS 27.1, *) {
+                PhoneRootView()
+            } else {
+                SmallScreenView()
+            }
         } else {
             LargeScreenView()
         }

@@ -2,8 +2,8 @@
 //  AutoPlaySpeedNotch.swift
 //  Orrery
 //
-//  The trailing-edge Auto Play speed control docked in a wedged notch, shared by
-//  `SmallScreenView` and `LargeScreenView`. Placement (padding/frame/offset) is left to
+//  The Auto Play speed control docked in a wedged notch, trailing edge by default. Shared
+//  by `SmallScreenView`, `LargeScreenView` and the iPhone Duo layout. Placement (padding/frame/offset) is left to
 //  each caller since it differs per layout.
 //
 
@@ -15,9 +15,11 @@ struct AutoPlaySpeedNotch: View {
     @Binding var rate: AutoPlayRate
     /// Whether the notch is shown (animated; see `ScrubberNotchContainer`).
     var isPresented: Bool = true
+    /// The side the notch is docked to.
+    var side: HorizontalEdge = .trailing
     
     var body: some View {
-        ScrubberNotchContainer(side: .trailing, isPresented: isPresented) {
+        ScrubberNotchContainer(side: side, isPresented: isPresented) {
             VerticalGlassSegmentedControl(
                 options: AutoPlayRate.allCases,
                 selection: $rate,

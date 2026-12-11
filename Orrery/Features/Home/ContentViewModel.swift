@@ -13,7 +13,9 @@ import SwiftData
 import Observation
 import OSLog
 
-enum ControlPresentationState {
+enum ControlPresentationState: Identifiable {
+    var id: Self { self }
+    
     case settings
     case savedItems
     case datePicker
@@ -46,8 +48,8 @@ final class ContentViewModel {
     }
     
     /// Single source of truth for which control surface `SmallScreenView` presents in its
-    /// bottom control bar — that bar has one slot, so these are mutually exclusive by
-    /// construction. `SmallScreenView`-only; do not read/write this from `LargeScreenView`,
+    /// bottom control bar, or `DuoScreenView` presents as a popover or panel — one slot either way, so
+    /// these are mutually exclusive by construction. iPhone layouts only; do not read/write this from `LargeScreenView`,
     /// which uses the independent `show*` flags below instead since its popovers/inspector
     /// aren't confined to a single slot and can be presented independently of one another.
     var controlPresentationState: ControlPresentationState = .none
@@ -239,7 +241,7 @@ final class ContentViewModel {
     }
     
     /// The visibility rule for the "Extend date range" toast prompt.
-    /// The prompt is hidden while `SmallScreenView`'s Settings panel is up;
+    /// The prompt is hidden while an iPhone layout's Settings panel is up;
     /// `controlPresentationState` stays `.none` on large screens, so it has no effect there.
     func showsRangeExtensionPrompt(dataController: DataController) -> Bool {
         canSuggestRangeExtension(dataController: dataController) && controlPresentationState != .settings
