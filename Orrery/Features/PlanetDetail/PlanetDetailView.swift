@@ -21,6 +21,9 @@ struct PlanetDetailView: View {
     /// Safe area edges the top gradient runs into. Empty by default. The title and
     /// buttons stay inside the safe area either way.
     private let gradientIgnoredSafeAreaEdges: Edge.Set
+    /// Lets whatever is behind the view show through the measurement rows, such as a
+    /// glass sheet.
+    private let clearsRowBackgrounds: Bool
     
     @Environment(DataController.self) private var dataController
     @Environment(\.colorScheme) private var colorScheme
@@ -40,9 +43,10 @@ struct PlanetDetailView: View {
     /// on every reopen.
     @State private var localDate: Date
     
-    init(selectedDate: Binding<Date>, theme: ThemeColors, onClose: @escaping () -> Void, modelHeightFraction: CGFloat? = nil, gradientIgnoredSafeAreaEdges: Edge.Set = []) {
+    init(selectedDate: Binding<Date>, theme: ThemeColors, onClose: @escaping () -> Void, modelHeightFraction: CGFloat? = nil, gradientIgnoredSafeAreaEdges: Edge.Set = [], clearsRowBackgrounds: Bool = false) {
         self.modelHeightFraction = modelHeightFraction
         self.gradientIgnoredSafeAreaEdges = gradientIgnoredSafeAreaEdges
+        self.clearsRowBackgrounds = clearsRowBackgrounds
         self._selectedDate = selectedDate
         self.theme = theme
         self.onClose = onClose
@@ -175,6 +179,7 @@ struct PlanetDetailView: View {
             }
             .padding(.vertical, DeviceType.isMac ? 5 : 0)
             .iOS18ListRowClearBackground()
+            .listRowBackground(clearsRowBackgrounds ? Color.clear : nil)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

@@ -50,9 +50,11 @@ private struct DuoSheetsModifier: ViewModifier {
                     onClose: { viewModel.controlPresentationState = .none },
                     modelHeightFraction: 0.45,
                     // Runs the tint under the camera and status column at the side.
-                    gradientIgnoredSafeAreaEdges: .horizontal
+                    gradientIgnoredSafeAreaEdges: .horizontal,
+                    clearsRowBackgrounds: true
                 )
                 .presentationSizing(.page)
+                .duoGlassSheetBackground()
             // The date picker is a popover on its toolbar button, in `DuoToolbar`.
             case .none, .datePicker:
                 EmptyView()
@@ -63,6 +65,10 @@ private struct DuoSheetsModifier: ViewModifier {
     private func panel(_ title: String, @ViewBuilder content: () -> some View) -> some View {
         NavigationStack {
             content()
+                // Lists, forms and the navigation container are opaque by default,
+                // which would hide the sheet's glass.
+                .scrollContentBackground(.hidden)
+                .containerBackground(.clear, for: .navigation)
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -74,6 +80,19 @@ private struct DuoSheetsModifier: ViewModifier {
                 }
         }
         .presentationPlacement(.trailing)
+        .duoGlassSheetBackground()
+    }
+}
+
+@available(iOS 27.1, *)
+private extension View {
+    /// Liquid Glass in place of the sheet's opaque background, at any sheet size.
+    func duoGlassSheetBackground() -> some View {
+        presentationBackground {
+            Color.clear
+                .glassEffect(.regular, in: .rect)
+                .ignoresSafeArea()
+        }
     }
 }
 
