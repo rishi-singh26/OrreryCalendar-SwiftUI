@@ -2,8 +2,8 @@
 //  DuoPanes.swift
 //  Orrery
 //
-//  The two sides of `DuoScreenView`'s arrangement view. Neither assumes a size or which
-//  side of the fold it's on.
+//  The two sides of `DuoScreenView`'s arrangement view, and the scrubber notches that
+//  overlay it. Neither side assumes a size or which side of the fold it's on.
 //
 
 #if os(iOS)
@@ -40,9 +40,9 @@ struct DuoChartPane: View {
     }
 }
 
-/// Secondary pane: Moon phases, the two edge scrubbers and the date timeline.
+/// Secondary pane: Moon phases and the date timeline.
 struct DuoControlsPane: View {
-    /// Fits the edge scrubbers above the timeline without clipping either.
+    /// Fits the Moon phases above the timeline without clipping either.
     static let minStackedHeight: CGFloat = 280
     
     @Environment(DataController.self) private var dataController
@@ -51,9 +51,6 @@ struct DuoControlsPane: View {
     let snapshot: DaySnapshot?
     let theme: ThemeColors
 
-    @AppStorage(AppStorageKeys.autoPlayEnabled) private var autoPlayEnabled = true
-    @AppStorage(AppStorageKeys.showMoonSizeScrubber) private var showMoonSizeScrubber = true
-    @AppStorage(AppStorageKeys.autoPlayRate) private var autoPlayRate: AutoPlayRate = AutoPlayRate.defaultRate
     @AppStorage(AppStorageKeys.moonSizeScrub) private var moonSizeScrub: Double = 0.5
 
     var body: some View {
@@ -65,17 +62,9 @@ struct DuoControlsPane: View {
                         sizeMultiplier: viewModel.moonSizeMultiplier(forScrub: moonSizeScrub)
                     )
                 }
-
-                MoonSizeScrubberNotch(scrub: $moonSizeScrub, theme: theme, isPresented: showMoonSizeScrubber)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                // Only shown while Auto Play is playing.
-                AutoPlaySpeedNotch(rate: $autoPlayRate, isPresented: autoPlayEnabled && viewModel.autoPlay.isPlaying)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            
             timeline
                 .padding(.vertical, 8)
                 .glassOrSurface(glass: .tinted(ThemeColors.controlsBarTint), in: .rect(cornerRadius: 24))
@@ -102,6 +91,27 @@ struct DuoControlsPane: View {
     }
 }
 
+/// Both scrubber notches, one above the other on the leading edge. The system toolbar
+/// takes the trailing edge, and a notch has to touch a screen edge, so `DuoScreenView`
+/// overlays these on the whole arrangement rather than on one pane.
+struct DuoEdgeNotches: View {
+    let viewModel: ContentViewModel
+    let theme: ThemeColors
+
+    @AppStorage(AppStorageKeys.autoPlayEnabled) private var autoPlayEnabled = true
+    @AppStorage(AppStorageKeys.showMoonSizeScrubber) private var showMoonSizeScrubber = true
+    @AppStorage(AppStorageKeys.autoPlayRate) private var autoPlayRate: AutoPlayRate = AutoPlayRate.defaultRate
+    @AppStorage(AppStorageKeys.moonSizeScrub) private var moonSizeScrub: Double = 0.5
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MoonSizeScrubberNotch(scrub: $moonSizeScrub, theme: theme, isPresented: showMoonSizeScrubber)
+
+            // Only shown while Auto Play is playing.
+            AutoPlaySpeedNotch(rate: $autoPlayRate, isPresented: autoPlayEnabled && viewModel.autoPlay.isPlaying, side: .leading)
+        }
+    }
+}
 
 @available(iOS 27.1, *)
 #Preview {

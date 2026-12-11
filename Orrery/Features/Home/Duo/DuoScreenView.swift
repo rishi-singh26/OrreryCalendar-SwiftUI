@@ -44,6 +44,9 @@ struct DuoScreenView: View {
                         .splitArrangementLayoutSize(minHeight: DuoControlsPane.minStackedHeight, idealHeight: DuoControlsPane.minStackedHeight)
                 }
                 .arrangementViewStyle(.split)
+                .overlay(alignment: .leading) {
+                    DuoEdgeNotches(viewModel: viewModel, theme: theme)
+                }
                 // The background runs under the bars and camera; content stays in the safe area.
                 .background { BackgroundView().ignoresSafeArea() }
                 .toolbar {
