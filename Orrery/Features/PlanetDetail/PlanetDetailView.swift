@@ -15,6 +15,12 @@ struct PlanetDetailView: View {
     /// animation around it), since this view has no access to the presentation state that
     /// controls whether it's shown at all.
     let onClose: () -> Void
+    /// Share of the height the 3D model takes in a tall layout. `nil` keeps the fixed
+    /// 400pt, which is too much for a short display such as iPhone Duo's outer one.
+    private let modelHeightFraction: CGFloat?
+    /// Safe area edges the top gradient runs into. Empty by default. The title and
+    /// buttons stay inside the safe area either way.
+    private let gradientIgnoredSafeAreaEdges: Edge.Set
     
     @Environment(DataController.self) private var dataController
     @Environment(\.colorScheme) private var colorScheme
@@ -34,7 +40,9 @@ struct PlanetDetailView: View {
     /// on every reopen.
     @State private var localDate: Date
     
-    init(selectedDate: Binding<Date>, theme: ThemeColors, onClose: @escaping () -> Void) {
+    init(selectedDate: Binding<Date>, theme: ThemeColors, onClose: @escaping () -> Void, modelHeightFraction: CGFloat? = nil, gradientIgnoredSafeAreaEdges: Edge.Set = []) {
+        self.modelHeightFraction = modelHeightFraction
+        self.gradientIgnoredSafeAreaEdges = gradientIgnoredSafeAreaEdges
         self._selectedDate = selectedDate
         self.theme = theme
         self.onClose = onClose
@@ -76,7 +84,7 @@ struct PlanetDetailView: View {
             
             layout {
                 USDZRenderView(name: planetName, isPlaying: isPlaying, resetTrigger: resetTrigger)
-                    .frame(height: isWide ? nil : 400)
+                    .frame(height: isWide ? nil : modelHeightFraction.map { proxy.size.height * $0 } ?? 400)
                 
                 Divider()
                     .padding(.horizontal, isWide ? nil : 10)
@@ -114,6 +122,7 @@ struct PlanetDetailView: View {
                     startPoint: .top, endPoint: .bottom
                 )
                 .frame(height: 80)
+                .ignoresSafeArea(edges: gradientIgnoredSafeAreaEdges)
             }
             .overlay(alignment: .topLeading) {
                 let font: Font = DeviceType.isIphone ? .subheadline : .title

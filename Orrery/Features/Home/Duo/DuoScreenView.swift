@@ -1,0 +1,83 @@
+//
+//  DuoScreenView.swift
+//  Orrery
+//
+//  The iPhone Duo layout, for both displays and every pose, following Apple's
+//  "Designing for iPhone Duo" guidelines:
+//  - A split `ArrangementView` holds the chart and the date controls. It puts them side by
+//    side when the area is wider than tall, stacks them otherwise, and keeps them clear of
+//    the fold when the device is partially open.
+//  - Actions are standard toolbar items, so the system can move them to the side.
+//  - Date picker, saved dates, settings and planets are sheets, which the system keeps
+//    clear of the fold.
+//
+
+#if os(iOS)
+import SwiftUI
+import SwiftData
+
+@available(iOS 27.1, *)
+struct DuoScreenView: View {
+    @Environment(DataController.self) private var dataController
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @AppStorage(AppStorageKeys.showOrbits) private var showOrbits = true
+    @AppStorage(AppStorageKeys.showLabels) private var showLabels = true
+    @AppStorage(AppStorageKeys.showSunHalo) private var showSunHalo = true
+    @AppStorage(AppStorageKeys.autoPlayEnabled) private var autoPlayEnabled = true
+
+    @State private var viewModel = ContentViewModel()
+
+    var body: some View {
+        let snapshot = dataController.snapshot(for: viewModel.selectedDate)
+        ThemeReader { theme, colorScheme in
+            // The navigation container goes around the arrangement view, never inside it.
+            NavigationStack {
+                ArrangementView {
+                    DuoChartPane(viewModel: viewModel, snapshot: snapshot, theme: theme)
+                        // Side by side, the chart gets the larger share.
+                        .splitArrangementLayoutRatio(idealHorizontal: 0.58)
+                } secondary: {
+                    DuoControlsPane(viewModel: viewModel, snapshot: snapshot, theme: theme)
+                        // Stacked, the controls get the height they need and the chart the rest.
+                        .splitArrangementLayoutSize(minHeight: DuoControlsPane.minStackedHeight, idealHeight: DuoControlsPane.minStackedHeight)
+                }
+                .arrangementViewStyle(.split)
+                // The background runs under the bars and camera; content stays in the safe area.
+                .background { BackgroundView().ignoresSafeArea() }
+                .toolbar {
+                    DuoToolbar(
+                        viewModel: viewModel,
+                        dataController: dataController,
+                        modelContext: modelContext,
+                        snapshot: snapshot,
+                        colorScheme: colorScheme,
+                        showOrbits: showOrbits,
+                        showLabels: showLabels,
+                        showSunHalo: showSunHalo,
+                        autoPlayEnabled: autoPlayEnabled,
+                        animation: viewModel.effectiveAnimation(reduceMotion: reduceMotion)
+                    )
+                }
+                .toolbarTitleDisplayMode(.inline)
+            }
+            .duoSheets(viewModel: viewModel, theme: theme)
+        }
+        // `.includingCurrentState` because this view replaces `SmallScreenView` after
+        // launch, possibly once the controller is already ready.
+        .contentLifecycle(viewModel: viewModel, observing: .includingCurrentState)
+        .extendRangeToast(viewModel: viewModel) {
+            viewModel.controlPresentationState = .settings
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+#Preview {
+    let modelContainer = try! ModelContainerFactory.make(inMemory: true)
+    DuoScreenView()
+        .environment(DataController(modelContainer: modelContainer))
+        .modelContainer(modelContainer)
+}
+#endif
