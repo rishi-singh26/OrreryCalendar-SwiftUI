@@ -8,8 +8,8 @@
 //    side when the area is wider than tall, stacks them otherwise, and keeps them clear of
 //    the fold when the device is partially open.
 //  - Actions are standard toolbar items, so the system can move them to the side.
-//  - Date picker, saved dates, settings and planets are sheets, which the system keeps
-//    clear of the fold.
+//  - The date picker is a popover; saved dates, settings and planets are sheets. The
+//    system keeps both clear of the fold.
 //
 
 #if os(iOS)

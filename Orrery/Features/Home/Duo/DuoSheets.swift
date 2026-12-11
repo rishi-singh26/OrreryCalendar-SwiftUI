@@ -3,8 +3,8 @@
 //  Orrery
 //
 //  `DuoScreenView`'s secondary surfaces, driven by `viewModel.controlPresentationState`.
-//  They're system sheets, so they stay clear of the fold. On the inner display the date
-//  picker, saved dates and settings sit on the trailing side to leave the chart visible.
+//  They're system sheets, so they stay clear of the fold. On the inner display
+//  saved dates and settings sit on the trailing side to leave the chart visible.
 //
 
 #if os(iOS)
@@ -19,7 +19,12 @@ private struct DuoSheetsModifier: ViewModifier {
 
     private var presentedSheet: Binding<ControlPresentationState?> {
         Binding(
-            get: { viewModel.controlPresentationState == .none ? nil : viewModel.controlPresentationState },
+            get: {
+                switch viewModel.controlPresentationState {
+                case .none, .datePicker: nil
+                default: viewModel.controlPresentationState
+                }
+            },
             set: { viewModel.controlPresentationState = $0 ?? .none }
         )
     }
@@ -27,21 +32,6 @@ private struct DuoSheetsModifier: ViewModifier {
     func body(content: Content) -> some View {
         content.sheet(item: presentedSheet) { sheet in
             switch sheet {
-            case .datePicker:
-                panel("Choose Date") {
-                    ScrollView {
-                        DatePicker(
-                            "Date",
-                            selection: viewModel.animatedDateBinding(dataController: dataController),
-                            in: dataController.startDate...dataController.endDate,
-                            displayedComponents: .date
-                        )
-                        .datePickerStyle(.graphical)
-                        .labelsHidden()
-                        .padding(.horizontal)
-                    }
-                }
-                .presentationCompactAdaptation(.popover)
             case .savedItems:
                 panel("Saved Dates") {
                     SavedListView { date in
@@ -63,7 +53,8 @@ private struct DuoSheetsModifier: ViewModifier {
                     gradientIgnoredSafeAreaEdges: .horizontal
                 )
                 .presentationSizing(.page)
-            case .none:
+            // The date picker is a popover on its toolbar button, in `DuoToolbar`.
+            case .none, .datePicker:
                 EmptyView()
             }
         }

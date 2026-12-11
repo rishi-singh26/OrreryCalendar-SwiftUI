@@ -25,6 +25,17 @@ struct DuoToolbar: ToolbarContent {
     /// `viewModel.effectiveAnimation(reduceMotion:)`, resolved by the caller.
     let animation: Animation
 
+    private var isPickingDate: Binding<Bool> {
+        Binding(
+            get: { viewModel.controlPresentationState == .datePicker },
+            set: { isPresented in
+                if !isPresented, viewModel.controlPresentationState == .datePicker {
+                    viewModel.controlPresentationState = .none
+                }
+            }
+        )
+    }
+
     var body: some ToolbarContent {
         // Moving through time: the most used actions, so the last to overflow.
         ToolbarItemGroup(placement: .topBarTrailing) {
@@ -37,6 +48,20 @@ struct DuoToolbar: ToolbarContent {
                 viewModel.controlPresentationState = .datePicker
             }
             .disabled(!dataController.isReady)
+            // Anchored to its button; stays a popover on the compact outer display too.
+            .popover(isPresented: isPickingDate) {
+                DatePicker(
+                    "Date",
+                    selection: viewModel.animatedDateBinding(dataController: dataController),
+                    in: dataController.startDate...dataController.endDate,
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+                .padding()
+                .frame(minWidth: 320, minHeight: 320)
+                .presentationCompactAdaptation(.popover)
+            }
 
             if autoPlayEnabled {
                 let isPlaying = viewModel.autoPlay.isPlaying
