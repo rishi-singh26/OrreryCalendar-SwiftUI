@@ -113,3 +113,10 @@ describe('orbit sweep', () => {
     expect([sweepDuration(0, 8), sweepDuration(7, 8)]).toEqual([500, 1300])
   })
 })
+
+describe('next Moon event', () => {
+  it('counts calendar days, saying today for one later that day', () => {
+    expect(moon(day('2024-04-08')).next).toBe('New Moon today')
+    expect(moon(day('2024-04-07')).next).toBe('New Moon in 1 day')
+  })
+})

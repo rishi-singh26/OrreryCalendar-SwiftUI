@@ -16,21 +16,33 @@ import { createOrreryView } from './chart'
 import { $, $$, setText } from './dom'
 import { createPlanetView } from './planetView'
 import { createSaved } from './saved'
-import { loadSaved, storeSaved, type SavedDate } from './savedDates'
+import { loadSaved, SAVED_KEY, storeSaved, type SavedDate } from './savedDates'
 import { loadSettings, RANGE_PRESETS, saveSetting, type Settings } from './settings'
 import { orreryCard, planetCard } from './shareImage'
-import { clampDay, dateRange, Store, type Overlay, type State } from './store'
+import { clampDay, dateRange, rangeHolding, Store, type Overlay, type State } from './store'
 import { createTimeline } from './timeline'
 
 // A shared link can open on a given date and planet: ?date=2020-12-21&planet=saturn
 const query = new URLSearchParams(location.search)
 const settings = loadSettings()
 const linkedPlanet = query.get('planet')
+const linkedDay = parseISODay(query.get('date') ?? '')
+
+// A linked date outside this visitor's range widens it for the visit, without saving that.
+let linkNotice = ''
+if (linkedDay !== null) {
+  const range = rangeHolding(linkedDay, settings)
+  if (range === undefined) linkNotice = `The linked date is more than ${Math.max(...RANGE_PRESETS)} years away, so it can’t be shown.`
+  else if (range !== settings.rangeYears) {
+    settings.rangeYears = range
+    linkNotice = `Date range widened to ±${range} years to show the linked date.`
+  }
+}
 
 const store = new Store({
   view: isPlanetId(linkedPlanet) ? 'planet' : 'orrery',
   overlay: 'none',
-  day: clampDay(parseISODay(query.get('date') ?? '') ?? today(), dateRange(settings)),
+  day: clampDay(linkedDay ?? today(), dateRange(settings)),
   jump: 0,
   planet: isPlanetId(linkedPlanet) ? linkedPlanet : 'earth',
   calMonth: null,
@@ -296,3 +308,8 @@ store.subscribe((state) => {
 })
 darkScheme.addEventListener('change', () => syncChrome(store.state))
 matchMedia('(min-width: 768px)').addEventListener('change', () => store.set({}))
+// Another tab changed the saved dates; keep up, or the next save here would undo it.
+addEventListener('storage', (event) => {
+  if (event.key === SAVED_KEY || event.key === null) store.set({ saved: loadSaved() })
+})
+if (linkNotice) toast(linkNotice)

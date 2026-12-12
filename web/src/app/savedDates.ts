@@ -9,7 +9,7 @@ export interface SavedDate {
   note: string
 }
 
-const KEY = 'savedDates'
+export const SAVED_KEY = 'savedDates'
 
 /** What a first-time visitor sees. They can be deleted like any other saved date. */
 export const EXAMPLES: SavedDate[] = [
@@ -25,7 +25,7 @@ const isSavedDate = (value: unknown): value is SavedDate => {
 }
 
 export function loadSaved(): SavedDate[] {
-  const raw = read(KEY)
+  const raw = read(SAVED_KEY)
   if (raw === null) return [...EXAMPLES]
   try {
     const parsed: unknown = JSON.parse(raw)
@@ -35,4 +35,4 @@ export function loadSaved(): SavedDate[] {
   }
 }
 
-export const storeSaved = (saved: SavedDate[]) => write(KEY, JSON.stringify(saved))
+export const storeSaved = (saved: SavedDate[]) => write(SAVED_KEY, JSON.stringify(saved))

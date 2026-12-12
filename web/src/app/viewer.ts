@@ -157,6 +157,8 @@ export function createViewer(host: HTMLElement) {
     },
     hide() {
       wanted = ''
+      // A finger still down never reports lifting from a removed canvas.
+      pointers.clear()
       pivot.clear()
       canvas.remove()
     },

@@ -62,7 +62,8 @@ body { margin: 0; }
   color-scheme: dark;
 }
 .orr *, .orr *::before, .orr *::after { box-sizing: border-box; }
-.orr button, .orr select { font: inherit; color: inherit; }
+/* A reset with no specificity, so each control's own font and color apply. */
+:where(.orr button, .orr select) { font: inherit; color: inherit; }
 .orr :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
 .orr [tabindex="-1"]:focus { outline: none; }
 .orr button:disabled { opacity: .4; cursor: default; }
@@ -269,58 +270,6 @@ body { margin: 0; }
 .sv-del:hover { background: var(--chip); }
 @media (hover: none) { .sv-del { opacity: .7; } }
 .saved-empty { margin: 8px 14px; font-size: 14px; color: var(--ink-3); }
-
-.modal {
-  position: absolute; border: 1px solid var(--line); box-shadow: var(--shadow);
-  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px);
-}
-.popover { top: 76px; left: 28px; width: 368px; padding: 20px; border-radius: 26px; background: var(--glass-strong); }
-.popover-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.popover-head h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
-.popover-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.cal-head span { text-align: center; padding: 4px 0; }
-.cal-d {
-  height: 40px; border: 0; border-radius: 20px; background: transparent; cursor: pointer;
-  font-size: 15px; font-variant-numeric: tabular-nums;
-}
-.cal-d:hover:enabled { background: var(--chip); }
-.orr .cal-d.out { color: var(--ink-3); opacity: .6; }
-.orr .cal-d.today { color: var(--accent); font-weight: 600; }
-.orr .cal-d.on { background: var(--accent-bright); color: #fff; font-weight: 600; opacity: 1; }
-.orr.dark .cal-d.on { color: var(--on-accent); }
-
-.drawer {
-  top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100% - 24px)); border-radius: 30px;
-  background: var(--glass-strong); display: flex; flex-direction: column; overflow: hidden;
-}
-.sheet-head { display: flex; align-items: center; justify-content: space-between; }
-.sheet-head h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
-.drawer-body { flex: 1; min-height: 0; overflow: auto; padding: 6px 14px 22px; }
-.sv-row { position: relative; display: flex; align-items: center; }
-.sv {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 0; border-radius: 14px;
-  background: transparent; cursor: pointer; text-align: left; transition: background .15s;
-}
-.sv:hover:enabled { background: var(--chip); }
-.sv-ico { width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--chip); display: grid; place-items: center; color: var(--accent); }
-.sv-text { flex: 1; min-width: 0; }
-.sv-title { display: block; font-size: 15px; font-weight: 600; }
-.sv-note { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
-.sv-date { font-size: 12px; color: var(--ink-2); text-align: right; white-space: nowrap; }
-.sv-del { width: 30px; height: 30px; flex: none; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: grid; place-items: center; opacity: 0; transition: opacity .15s, background .15s; padding: 0; }
-.sv-row:hover .sv-del, .sv-del:focus-visible { opacity: 1; }
-.sv-del:hover { background: var(--chip); }
-@media (hover: none) { .sv-del { opacity: .7; } }
-.saved-empty { margin: 8px 14px; font-size: 14px; color: var(--ink-3); }
-
-.polaroid { margin: 0 8px; padding: 14px 14px 18px; border-radius: 10px; background: #FFFDF9; color: #20140B; box-shadow: 0 16px 40px -18px rgba(60, 30, 10, 0.5); transform: rotate(-1.2deg); }
-.polaroid-sky {
-  position: relative; aspect-ratio: 1 / 1; border-radius: 4px; overflow: hidden;
-  background: radial-gradient(90% 70% at 92% 0%, #FFAE85 0%, rgba(255, 174, 133, 0) 60%), radial-gradient(90% 70% at 35% 110%, #F9D47A 0%, rgba(249, 212, 122, 0) 65%), #F8DDC2;
-}
-.polaroid-sun { position: absolute; left: 50%; top: 50%; width: 7%; height: 7%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 38% 34%, #FFF6D6 0%, #FFB04A 52%, #E5561A 100%); }
-.pl-dot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; background: #2A1B10; }
 
 .modal {
   left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(600px, calc(100% - 48px)); max-height: calc(100% - 48px);

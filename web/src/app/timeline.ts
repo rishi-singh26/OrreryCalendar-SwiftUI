@@ -28,6 +28,10 @@ export function createTimeline(current: () => number, pick: (day: number) => voi
   let drag: { pointer: number; x: number; day: number; moved: boolean } | null = null
   let swallowClick = false
 
+  const endDrag = () => {
+    swallowClick = drag?.moved ?? false
+    drag = null
+  }
   track.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return
     drag = { pointer: event.pointerId, x: event.clientX, day: current(), moved: false }
@@ -35,6 +39,8 @@ export function createTimeline(current: () => number, pick: (day: number) => voi
   })
   track.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.pointer) return
+    // Released outside the track before the drag began, so no pointerup arrived here.
+    if (event.buttons === 0) return endDrag()
     const dx = event.clientX - drag.x
     if (!drag.moved) {
       if (Math.abs(dx) < DRAG_THRESHOLD_PX) return
@@ -43,10 +49,6 @@ export function createTimeline(current: () => number, pick: (day: number) => voi
     }
     scrub(drag.day - Math.round(dx / (track.clientWidth / ticks.length)) * DAY)
   })
-  const endDrag = () => {
-    swallowClick = drag?.moved ?? false
-    drag = null
-  }
   track.addEventListener('pointerup', endDrag)
   track.addEventListener('pointercancel', endDrag)
   // The click that follows a drag must not also jump to the tick under the pointer.

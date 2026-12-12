@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EXAMPLES, loadSaved } from '../src/app/savedDates'
 import { DEFAULT_SETTINGS, loadSettings, saveSetting } from '../src/app/settings'
-import { clampDay, dateRange } from '../src/app/store'
+import { clampDay, dateRange, rangeHolding } from '../src/app/store'
 import { parseISODay, toISODay } from '../src/core/utcDay'
 
 const stored = new Map<string, string>()
@@ -49,4 +49,16 @@ describe('date range', () => {
     expect([toISODay(range.min), toISODay(range.max)]).toEqual(['2021-12-12', '2031-12-12'])
     expect(clampDay(parseISODay('1999-01-01')!, range)).toBe(range.min)
   })
+})
+
+describe('linked dates', () => {
+  const now = parseISODay('2026-12-12')!
+  const holding = (date: string, rangeYears = 50) => rangeHolding(parseISODay(date)!, { ...DEFAULT_SETTINGS, rangeYears }, now)
+
+  it('keeps the current range when the date is inside it, and widens it when not', () => {
+    expect(holding('2020-01-01')).toBe(50)
+    expect(holding('2020-01-01', 5)).toBe(10)
+    expect(holding('1930-06-01')).toBe(100)
+  })
+  it('finds none beyond the widest preset', () => expect(holding('1900-01-01')).toBeUndefined())
 })

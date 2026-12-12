@@ -24,18 +24,30 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
   let shownPlanet: PlanetId | undefined
   let renderedStats = ''
   let active = false
+  let failed = false
   let loading: Promise<void> | undefined
 
   const pills = PLANETS.map((planet) => {
     const button = el('button', 'pp', planet.name)
     button.type = 'button'
-    button.addEventListener('click', () => choose(planet.id))
+    button.addEventListener('click', () => {
+      retryFailed()
+      choose(planet.id)
+    })
     $('#pills').append(button)
     return button
   })
   const neighbour = (by: number) => PLANETS[(planetIndex(current().planet) + by + PLANETS.length) % PLANETS.length]!
   $('#prev-planet').addEventListener('click', () => choose(neighbour(-1).id))
   $('#next-planet').addEventListener('click', () => choose(neighbour(1).id))
+
+  /** Lets the next render load a model that failed, once the visitor asks for it again. */
+  function retryFailed() {
+    if (failed) shownPlanet = undefined
+    failed = false
+  }
+  /** Runs against the viewer if there is one; a load failure is reported by `showModel`. */
+  const withViewer = (act: (v: Viewer) => void) => void viewer?.then(act, () => {})
 
   const renderSpin = () => {
     spinButton.classList.toggle('is-playing', spinning)
@@ -47,9 +59,9 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
   spinButton.addEventListener('click', () => {
     spinning = !spinning
     renderSpin()
-    void viewer?.then((v) => v.setSpinning(spinning))
+    withViewer((v) => v.setSpinning(spinning))
   })
-  $('#model-reset').addEventListener('click', () => void viewer?.then((v) => v.reset()))
+  $('#model-reset').addEventListener('click', () => withViewer((v) => v.reset()))
 
   const loadViewer = () =>
     (viewer ??= import('./viewer').then(({ createViewer }) => {
@@ -57,6 +69,9 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
       v.setSpinning(spinning)
       v.setActive(active)
       return v
+    }).catch((error: unknown) => {
+      viewer = undefined
+      throw error
     }))
 
   async function showModel(planet: (typeof PLANETS)[number]) {
@@ -69,6 +84,7 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
       if (shown) fallback.hidden = true
     } catch (error) {
       console.error(`Could not show the ${planet.name} model`, error)
+      failed = shownPlanet === planet.id
     }
   }
 
@@ -82,7 +98,8 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
     const visible = state.view === 'planet' && wideEnough.matches
     if (visible !== active) {
       active = visible
-      void viewer?.then((v) => v.setActive(active))
+      if (visible) retryFailed()
+      withViewer((v) => v.setActive(active))
     }
     if (state.view !== 'planet') return
 

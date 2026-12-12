@@ -17,7 +17,7 @@ export interface Moon {
   name: string
   ageDays: number
   distanceKm: number
-  /** "Full Moon in 3 days" */
+  /** "Full Moon in 3 days", or "Full Moon today" */
   next: string
 }
 
@@ -42,14 +42,16 @@ export function moon(day: number): Moon {
     toFull !== null && (toNew === null || toFull < toNew)
       ? { name: 'Full Moon', days: toFull }
       : { name: 'New Moon', days: toNew ?? 0 }
-  const whole = Math.max(1, Math.round(upcoming.days))
+  // Calendar days from the selected one: an event later that same day is "today".
+  const whole = Math.floor(upcoming.days)
+  const when = whole === 0 ? 'today' : `in ${whole} ${whole === 1 ? 'day' : 'days'}`
   return {
     phaseDeg,
     illumination: illuminationOf(phaseDeg),
     name: phaseName(phaseDeg),
     ageDays: sinceNew === null ? 0 : -sinceNew,
     distanceKm: Libration(date).dist_km,
-    next: `${upcoming.name} in ${whole} ${whole === 1 ? 'day' : 'days'}`,
+    next: `${upcoming.name} ${when}`,
   }
 }
 
