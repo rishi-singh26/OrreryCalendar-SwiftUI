@@ -12,6 +12,14 @@ import SwiftData
 
 struct ContentView: View {
     var body: some View {
+        // Applied here, not on the `WindowGroup`'s content in `OrreryApp`: macOS names a
+        // window's saved state after that content's type, so changing the type loses it.
+        layout
+            .appUpdatePrompt()
+    }
+    
+    @ViewBuilder
+    private var layout: some View {
 #if os (iOS)
         if DeviceType.isIphone {
             if #available(iOS 27.1, *) {

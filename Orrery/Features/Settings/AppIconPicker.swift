@@ -240,16 +240,6 @@ struct AppIconPicker: View {
 }
 
 fileprivate extension View {
-    /// Uses `glassProminent` on iOS 26+, falling back to `borderedProminent` on earlier versions.
-    @ViewBuilder
-    func prominentGlassButtonStyle() -> some View {
-        if #available(iOS 26.0, *) {
-            self.buttonStyle(.glassProminent)
-        } else {
-            self.buttonStyle(.borderedProminent)
-        }
-    }
-    
     /// Uses `safeAreaBar` on iOS 26+, falling back to `safeAreaInset` on earlier versions.
     @ViewBuilder
     func bottomSafeAreaBar<Content: View>(@ViewBuilder content: () -> Content) -> some View {

@@ -112,8 +112,10 @@ final class ContentViewModel {
     
     /// Call when the user interacts with a button or control (other than Auto Play's own):
     /// pauses a running auto play if the "Pause Auto Play on interaction" setting is on.
-    func autoPlayInteractionOccurred(behavior: AutoPlayManualChangeBehavior = .persisted) {
-        guard autoPlay.isPlaying, behavior == .pause else { return }
+    /// `behavior` defaults to the persisted setting; it's resolved in the body rather than as a
+    /// default argument because default arguments are evaluated in a nonisolated context.
+    func autoPlayInteractionOccurred(behavior: AutoPlayManualChangeBehavior? = nil) {
+        guard autoPlay.isPlaying, (behavior ?? .persisted) == .pause else { return }
         autoPlay.stop()
     }
     

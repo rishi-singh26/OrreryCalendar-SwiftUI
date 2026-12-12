@@ -22,4 +22,7 @@ enum AppStorageKeys {
     static let autoPlayRate = "autoPlayRate"
     static let autoPlayDirection = "autoPlayDirection"
     static let autoPlayManualChange = "autoPlayManualChange"
+    static let autoUpdateCheck = "autoUpdateCheck"
+    static let dismissedUpdateVersion = "dismissedUpdateVersion"
+    static let dismissedUpdateDate = "dismissedUpdateDate"
 }

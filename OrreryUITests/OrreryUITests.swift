@@ -39,7 +39,8 @@ final class OrreryUITests: XCTestCase {
     @MainActor
     func testAutoPlaySpeedNotchShowsSavedSpeedOnLaunch() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-autoPlayRate", "month1"]
+        // No update sheet in the way, whatever the App Store lists.
+        app.launchArguments = ["-autoPlayRate", "month1", "-autoUpdateCheck", "NO"]
         app.launch()
         
         let play = app.buttons["Auto play"]
@@ -55,6 +56,36 @@ final class OrreryUITests: XCTestCase {
         XCTAssertEqual(notch.value as? String, "1 Month per Sec")
         
         play.tap() // pause
+    }
+    
+    /// "Not Now" on the update sheet keeps it away on the next launch. The update is
+    /// simulated (a DEBUG launch argument), so this doesn't depend on the App Store.
+    @MainActor
+    func testDismissedUpdateStaysAwayOnNextLaunch() throws {
+        let app = XCUIApplication()
+        let simulate = ["-simulateAppUpdateAfter", "0", "-autoUpdateCheck", "YES"]
+        // Hides any dismissal an earlier run stored.
+        app.launchArguments = simulate + ["-dismissedUpdateVersion", "none"]
+        app.launch()
+        
+        let notNow = app.buttons["Not Now"]
+        XCTAssertTrue(notNow.waitForExistence(timeout: 30))
+        // A press during the sheet's presentation animation is lost.
+        sleep(2)
+#if os(macOS)
+        notNow.click() // `tap()` is the Touch Bar gesture on macOS.
+#else
+        notNow.tap()
+#endif
+        XCTAssertTrue(notNow.waitForNonExistence(timeout: 5))
+        
+        app.terminate()
+        app.launchArguments = simulate
+        app.launch()
+        // Also guards against macOS failing to restore the window, which happens if the
+        // type of the `WindowGroup`'s content isn't stable between launches.
+        XCTAssertTrue(app.buttons["Auto play"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["Not Now"].waitForExistence(timeout: 8))
     }
     
     @MainActor
