@@ -2,7 +2,7 @@
 //  AcknowledgementsView.swift
 //  Orrery
 //
-//  Third-party notices, opened from Settings: a sheet on iOS and iPadOS, its own window
+//  Third-party notices, opened from About: a sheet on iOS and iPadOS, its own window
 //  on macOS. Laid out like `AppUpdateView`.
 //  Keep the version and license in step with `NOTICES.md` and `AstronomyEngine/LICENSE`.
 //
