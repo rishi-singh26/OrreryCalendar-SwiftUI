@@ -44,6 +44,13 @@ struct OrreryApp: App {
         .defaultSize(width: 400, height: 700)
         .windowResizability(.contentSize)
         .windowStyle(.titleBar)
+        
+        Window("Acknowledgements", id: AcknowledgementsView.windowID) {
+            AcknowledgementsView()
+                .inAppNotificationOverlay()
+        }
+        .defaultSize(width: 380, height: 500)
+        .windowResizability(.contentMinSize)
 #endif
     }
 }

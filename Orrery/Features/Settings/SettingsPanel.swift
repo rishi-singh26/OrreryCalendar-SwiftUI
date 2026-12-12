@@ -30,7 +30,12 @@ struct SettingsPanel: View {
     /// Outcome of the last manual check, when there's no update to show.
     @State private var updateStatus: String?
     @State private var foundUpdate: AppUpdate?
+    
+#if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+#else
     @State private var showAcknowledgements = false
+#endif
     
 #if os(iOS)
     @State private var showIconPicker: Bool = false
@@ -250,7 +255,11 @@ struct SettingsPanel: View {
             
             Section("About") {
                 AppButton {
+#if os(macOS)
+                    openWindow(id: AcknowledgementsView.windowID)
+#else
                     showAcknowledgements = true
+#endif
                 } label: {
                     Label("Acknowledgements", systemImage: "heart.text.square")
                 }
@@ -279,9 +288,11 @@ struct SettingsPanel: View {
         .sheet(item: presentedUpdate) { update in
             AppUpdateView(update: update)
         }
+#if os(iOS)
         .sheet(isPresented: $showAcknowledgements) {
             AcknowledgementsView()
         }
+#endif
 #if DEBUG
         .sheet(isPresented: $showNotificationTest) {
             NotificationTestView()

@@ -2,24 +2,29 @@
 //  AcknowledgementsView.swift
 //  Orrery
 //
-//  Third-party notices, shown from Settings. Laid out like `AppUpdateView`.
+//  Third-party notices, opened from Settings: a sheet on iOS and iPadOS, its own window
+//  on macOS. Laid out like `AppUpdateView`.
 //  Keep the version and license in step with `NOTICES.md` and `AstronomyEngine/LICENSE`.
 //
 
 import SwiftUI
 
 struct AcknowledgementsView: View {
+#if os(macOS)
+    static let windowID = "acknowledgements"
+#endif
+    
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// The sheet can be presented from above the app's `ThemeReader`, so it applies the
+    /// The sheet or window is outside the app's `ThemeReader`, so it applies the
     /// Appearance setting itself.
     @AppStorage(AppStorageKeys.appearanceMode) private var appearanceMode: AppearanceMode = .system
 
     private static let astronomyEngineURL = URL(string: "https://github.com/cosinekitty/astronomy")!
 
     /// `AstronomyEngine/LICENSE`, with the hard wrapping inside each paragraph removed so it
-    /// reflows to the sheet's width. The license requires it to ship with the app.
+    /// reflows to the view's width. The license requires it to ship with the app.
     private static let astronomyEngineLicense = """
         MIT License
 
@@ -100,6 +105,7 @@ struct AcknowledgementsView: View {
                 .prominentGlassButtonStyle()
                 .keyboardShortcut(.defaultAction)
 
+#if os(iOS)
                 AppButton(role: .cancel) {
                     dismiss()
                 } label: {
@@ -111,7 +117,10 @@ struct AcknowledgementsView: View {
                 .buttonStyle(.borderless)
                 .controlSize(.large)
                 .keyboardShortcut(.cancelAction)
+#endif
             }
+            // Keeps the buttons from stretching across a wide window or sheet.
+            .frame(maxWidth: 320)
             // The same inset as the app update sheet's buttons.
             .padding(.horizontal, 30)
             .padding(.vertical, 10)
@@ -119,7 +128,14 @@ struct AcknowledgementsView: View {
         .fontDesign(.rounded)
         .preferredColorScheme(appearanceMode.colorScheme)
 #if os(macOS)
-        .frame(width: 380, height: 460)
+        .frame(minWidth: 380, idealWidth: 380, minHeight: 460, idealHeight: 500)
+        // The window has no Close button, so Esc needs its own.
+        .background {
+            Button("Close") { dismiss() }
+                .keyboardShortcut(.cancelAction)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
 #else
         .presentationDetents(detents)
 #endif
