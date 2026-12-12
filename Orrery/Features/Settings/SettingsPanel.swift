@@ -24,6 +24,12 @@ struct SettingsPanel: View {
     @AppStorage(AppStorageKeys.autoPlayRate) private var autoPlayRate: AutoPlayRate = AutoPlayRate.defaultRate
     @AppStorage(AppStorageKeys.autoPlayDirection) private var autoPlayDirection: AutoPlayDirection = AutoPlayDirection.defaultDirection
     @AppStorage(AppStorageKeys.autoPlayManualChange) private var autoPlayManualChange: AutoPlayManualChangeBehavior = AutoPlayManualChangeBehavior.defaultBehavior
+    @AppStorage(AppStorageKeys.autoUpdateCheck) private var autoUpdateCheck = true
+    
+    @State private var isCheckingForUpdate = false
+    /// Outcome of the last manual check, when there's no update to show.
+    @State private var updateStatus: String?
+    @State private var foundUpdate: AppUpdate?
     
 #if os(iOS)
     @State private var showIconPicker: Bool = false
@@ -183,6 +189,35 @@ struct SettingsPanel: View {
                 Text("How far before and after today's date to cache planet positions for scrubbing. Larger ranges use more compute and storage.")
             }
             
+            Section {
+                Toggle(isOn: $autoUpdateCheck) {
+                    Label("Check Automatically", systemImage: "clock.arrow.circlepath")
+                }
+                .settingChangeFeedback(autoUpdateCheck)
+                
+                AppButton(action: checkForUpdate) {
+                    Label("Check for Updates", systemImage: "arrow.2.circlepath")
+                }
+                .disabled(isCheckingForUpdate)
+                
+                if isCheckingForUpdate {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                            .controlSize(.regular)
+                        Text("Checking…")
+                            .foregroundStyle(.secondary)
+                    }
+                } else if let updateStatus {
+                    Text(updateStatus)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Updates")
+            } footer: {
+                Text("Checking asks Apple for the latest version on the App Store. You have version \(AppUpdateController.shared.currentVersion ?? "unknown").")
+            }
+            .tint(.accentColor)
+            
 #if os(iOS)
             Section("App Icon") {
                 AppButton {
@@ -228,11 +263,49 @@ struct SettingsPanel: View {
         .frame(minHeight: DeviceType.isIpad ? 450 : 360)
         .frame(minWidth: 350, idealWidth: 400)
         .scrollIndicators(.hidden)
+        // Presented from here rather than by `appUpdatePrompt()`, which sits below the iPad
+        // popover and doesn't exist in the macOS Settings window.
+        .sheet(item: presentedUpdate) { update in
+            AppUpdateView(update: update)
+        }
 #if DEBUG
         .sheet(isPresented: $showNotificationTest) {
             NotificationTestView()
         }
 #endif
+    }
+    
+    private var presentedUpdate: Binding<AppUpdate?> {
+        Binding(
+            get: { foundUpdate },
+            set: { newValue in
+                if newValue == nil, let foundUpdate {
+                    AppUpdateController.shared.dismiss(foundUpdate)
+                }
+                foundUpdate = newValue
+            }
+        )
+    }
+    
+    private func checkForUpdate() {
+        guard !isCheckingForUpdate else { return }
+        isCheckingForUpdate = true
+        updateStatus = nil
+        Task { @MainActor in
+            defer { isCheckingForUpdate = false }
+            do {
+                switch try await AppUpdateController.shared.check() {
+                case .updateAvailable(let update):
+                    foundUpdate = update
+                case .upToDate:
+                    updateStatus = "No newer version is available for this device."
+                case .notListed:
+                    updateStatus = "No App Store listing was found."
+                }
+            } catch {
+                updateStatus = "Couldn't check for updates. Please try again."
+            }
+        }
     }
     
     /// Updates the cached range and, once that has finished successfully, tells the user.

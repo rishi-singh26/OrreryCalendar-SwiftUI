@@ -56,6 +56,17 @@ extension View {
             self.withSurface(with: material, in: shape)
         }
     }
+    
+    /// Uses `glassProminent` on iOS 26/macOS 26+, falling back to `borderedProminent` on
+    /// earlier versions.
+    @ViewBuilder
+    func prominentGlassButtonStyle() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            self.buttonStyle(.glassProminent)
+        } else {
+            self.buttonStyle(.borderedProminent)
+        }
+    }
 #endif
     
     

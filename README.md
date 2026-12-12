@@ -27,6 +27,8 @@ Orrery draws the Sun, the eight planets, and the Moon's phase for any date you c
 
 All positions are computed locally with a vendored copy of [Astronomy Engine](https://github.com/cosinekitty/astronomy), so there's no network call, no server, and no tracking involved in showing you the sky.
 
+Apart from iCloud sync of your saved dates, the only network request the app makes is an optional update check: it asks Apple's public App Store lookup service for the latest version of Orrery, sending just the app's bundle identifier. You can turn the automatic check off in Settings.
+
 ## Features
 
 - **Live orrery chart** — the Sun and 8 planets plotted by true orbital distance and ecliptic longitude, redrawn as you move through time.
@@ -37,6 +39,7 @@ All positions are computed locally with a vendored copy of [Astronomy Engine](ht
 - **Save & share** — bookmark interesting dates, sync them across your devices via iCloud, and share them as a polaroid-style card.
 - **Customizable display** — toggle orbit rings, planet labels, the Sun halo, and the Moon size control; switch between system, light, and dark appearance.
 - **Alternate app icons** — pick from several icon styles (iOS / iPadOS).
+- **Update notices** — a prompt with release notes when a newer version is on the App Store, plus a manual check in Settings.
 - **Adjustable date range** — cache anywhere from ±5 to ±100 years of positions, computed once and stored locally, and extend the range on demand.
 - **Adaptive SwiftUI app** — one codebase with layouts tuned for iPhone, iPad, and Mac.
 
