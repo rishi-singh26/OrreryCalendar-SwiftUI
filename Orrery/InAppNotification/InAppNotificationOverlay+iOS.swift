@@ -131,7 +131,7 @@ final class OverlayWindowController {
         let windowID = windowID
         window.onTouch = { manager.markWindowActive(windowID) }
         let hosting = UIHostingController(
-            rootView: NotificationContainer(windowID: windowID)
+            rootView: NotificationRoot(windowID: windowID)
                 .environmentObject(InAppNotificationManager.shared)
         )
         hosting.view.backgroundColor = .clear
@@ -163,6 +163,56 @@ final class OverlayWindowController {
         attachedScene = nil
         if let activateObserver { NotificationCenter.default.removeObserver(activateObserver) }
         activateObserver = nil
+    }
+}
+
+/// The overlay's content. On a device with a hinge (iPhone Duo) the notifications sit in the
+/// first pane of a split arrangement, so they stay clear of the fold in every pose, like the
+/// main layout. Elsewhere they fill the window.
+private struct NotificationRoot: View {
+    let windowID: UUID
+    
+    /// Latches on the first hinge report, as `PhoneRootView` does, so the content isn't
+    /// swapped when the device opens or closes.
+    @State private var hasHinge = false
+    @State private var topInset: CGFloat = 0
+    
+    var body: some View {
+        Group {
+            if #available(iOS 27.1, *), hasHinge {
+                ArrangementView {
+                    NotificationContainer(windowID: windowID)
+                        // Banners don't stretch across a wide pane, as in inner portrait. Wide
+                        // enough to leave the outer display and inner landscape as they are.
+                        .frame(maxWidth: 440)
+                        .frame(maxWidth: .infinity)
+                        // The outer display has no top inset, which would leave them
+                        // flush with the edge of the screen.
+                        .padding(.top, topInset == 0 ? 8 : 0)
+                } secondary: {
+                    Color.clear
+                }
+                .arrangementViewStyle(.split)
+            } else {
+                NotificationContainer(windowID: windowID)
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
+        .modifier(HingeLatch(hasHinge: $hasHinge))
+    }
+}
+
+private struct HingeLatch: ViewModifier {
+    @Binding var hasHinge: Bool
+    
+    func body(content: Content) -> some View {
+        if #available(iOS 27.1, *) {
+            content.onHingeChange { _, context in
+                if context.hinge != nil { hasHinge = true }
+            }
+        } else {
+            content
+        }
     }
 }
 
