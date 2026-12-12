@@ -4,7 +4,7 @@ import type { SavedDate } from './savedDates'
 import { RANGE_PRESETS, type Settings } from './settings'
 
 export type View = 'orrery' | 'planet'
-export type Overlay = 'none' | 'date' | 'saved' | 'settings' | 'share'
+export type Overlay = 'none' | 'date' | 'saved' | 'settings' | 'share' | 'about'
 
 export interface State {
   view: View

@@ -290,7 +290,66 @@
               <a class="pick store-link" href="https://apps.apple.com/app/id6808097388" target="_blank" rel="noopener">App Store ›</a>
             </div>
         </div>
-        <p class="grp-note">Positions are calculated in your browser. Nothing is sent to a server. <a href="../licenses.txt">Open source licences</a></p>
+        <p class="grp-note">Positions are calculated in your browser. Nothing is sent to a server.</p>
+        <div class="grp" style="margin-top: 24px">
+          <button type="button" class="grp-row grp-link" id="open-about" data-open="about" aria-haspopup="dialog">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.5 7.5 4.5c1.8 0 3.5 1 4.5 2.7 1-1.7 2.7-2.7 4.5-2.7 2.5 0 4.5 2.1 4.5 4.7 0 3.4-2.5 6.8-9 11.3z"></path></svg></span>
+            <span class="grp-name">Acknowledgements</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== OVERLAY: ACKNOWLEDGEMENTS ===== -->
+  <div class="overlay" id="ov-about" hidden>
+    <button type="button" class="scrim" data-open="settings" aria-label="Back to Settings" tabindex="-1"></button>
+    <div role="dialog" aria-modal="true" aria-labelledby="ack-title" class="modal ack-modal" tabindex="-1">
+      <div style="display: flex; justify-content: flex-end; padding: 18px 18px 0">
+        <button type="button" class="ibtn" data-open="settings" aria-label="Back to Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="ack-head">
+          <span class="ack-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.5 7.5 4.5c1.8 0 3.5 1 4.5 2.7 1-1.7 2.7-2.7 4.5-2.700 2.5 0 4.5 2.1 4.5 4.7 0 3.4-2.5 6.8-9 11.3z"></path></svg></span>
+          <h2 id="ack-title">Acknowledgements</h2>
+          <p>Orrery is built with open-source software and 3D models.</p>
+        </div>
+
+        <section class="ack-section">
+          <h3>Astronomy Engine</h3>
+          <p>Computes planet positions and Moon phase entirely on your device.</p>
+          <p class="ack-by">By Don Cross · v2.1.19</p>
+          <p class="ack-license">MIT License</p>
+          <p class="ack-license">Copyright (c) 2019-2023 Don Cross &lt;cosinekitty@gmail.com&gt;</p>
+          <p class="ack-license">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+          <p class="ack-license">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+          <p class="ack-license">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+        </section>
+
+        <section class="ack-section">
+          <h3>3D models</h3>
+          <ul>
+            <li><b>Mercury</b>: <a href="https://sketchfab.com/3d-models/mercury-enhanced-color-5931d130a5204419b3323dd41f3506b1" target="_blank" rel="noopener">“Mercury enhanced color”</a> by kongle, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+            <li><b>Venus</b>: <a href="https://sketchfab.com/3d-models/venus-d497ce25553447f3b7b679110c85cfa1" target="_blank" rel="noopener">“Venus”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+            <li><b>Earth</b>: <a href="https://sketchfab.com/3d-models/earth-41fc80d85dfd480281f21b74b2de2faa" target="_blank" rel="noopener">“Earth”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+            <li><b>Mars</b>: <a href="https://sketchfab.com/3d-models/planet-mars-nasa-mars-landing-2021-f735027736264c41b980193ee0aaf651" target="_blank" rel="noopener">“Planet Mars - NASA Mars Landing 2021”</a> by Thomas Flynn, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></li>
+            <li><b>Jupiter</b>: <a href="https://science.nasa.gov/resource/jupiter-3d-model/" target="_blank" rel="noopener">“Jupiter 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
+            <li><b>Saturn</b>: <a href="https://science.nasa.gov/resource/saturn-3d-model/" target="_blank" rel="noopener">“Saturn 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
+            <li><b>Uranus</b>: <a href="https://science.nasa.gov/resource/uranus-3d-model/" target="_blank" rel="noopener">“Uranus 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
+            <li><b>Neptune</b>: <a href="https://sketchfab.com/3d-models/neptune-947a405a0a4348f9a49ff4bd3ed3cc4b" target="_blank" rel="noopener">“Neptune”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          </ul>
+          <p class="ack-by">The models were converted from USDZ to glTF for the web, with textures recompressed and the largest scaled down. The converted Mercury model is shared under the same CC BY-SA 4.0 licence.</p>
+        </section>
+
+        <section class="ack-section">
+          <h3>Libraries and fonts</h3>
+          <p>three.js (MIT), Inter and JetBrains Mono (SIL Open Font License 1.1).</p>
+          <p><a href="../licenses.txt">All licence texts</a></p>
+        </section>
+      </div>
+      <div class="ack-actions">
+        <a class="tbtn accent" href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">View on GitHub</a>
       </div>
     </div>
   </div>

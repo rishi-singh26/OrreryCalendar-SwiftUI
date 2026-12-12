@@ -243,3 +243,33 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+==================== 3D planet models ====================
+
+Mercury: "Mercury enhanced color" by kongle
+  https://sketchfab.com/3d-models/mercury-enhanced-color-5931d130a5204419b3323dd41f3506b1
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Venus: "Venus" by Akshat
+  https://sketchfab.com/3d-models/venus-d497ce25553447f3b7b679110c85cfa1
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Earth: "Earth" by Akshat
+  https://sketchfab.com/3d-models/earth-41fc80d85dfd480281f21b74b2de2faa
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Mars: "Planet Mars - NASA Mars Landing 2021" by Thomas Flynn
+  https://sketchfab.com/3d-models/planet-mars-nasa-mars-landing-2021-f735027736264c41b980193ee0aaf651
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Jupiter: "Jupiter 3D Model" by NASA Visualization Technology Applications and Development (VTAD)
+  https://science.nasa.gov/resource/jupiter-3d-model/
+Saturn: "Saturn 3D Model" by NASA Visualization Technology Applications and Development (VTAD)
+  https://science.nasa.gov/resource/saturn-3d-model/
+Uranus: "Uranus 3D Model" by NASA Visualization Technology Applications and Development (VTAD)
+  https://science.nasa.gov/resource/uranus-3d-model/
+Neptune: "Neptune" by Akshat
+  https://sketchfab.com/3d-models/neptune-947a405a0a4348f9a49ff4bd3ed3cc4b
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+NASA 3D models are used following the NASA media usage guidelines,
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+The models were converted from USDZ to glTF for the web, with textures recompressed and the largest scaled down.
+The converted Mercury model is shared under the same CC BY-SA 4.0 licence.

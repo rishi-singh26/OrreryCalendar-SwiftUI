@@ -285,12 +285,30 @@ body { margin: 0; }
 }
 .share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 24px 22px; }
 .share-actions a[aria-disabled] { opacity: .4; pointer-events: none; }
+.ack-modal { width: min(460px, calc(100% - 48px)); }
+.ack-head { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.ack-head h2 { margin: 6px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.ack-head p { margin: 0; font-size: 15px; color: var(--ink-2); }
+.ack-icon { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 20px; color: #fff; background: linear-gradient(var(--accent-bright), var(--accent)); }
+.ack-section { margin-top: 22px; font-size: 14px; line-height: 1.5; }
+.ack-section h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.ack-section p { margin: 0 0 8px; }
+.ack-section ul { margin: 0 0 10px; padding-left: 18px; }
+.ack-section a { color: var(--accent); }
+.ack-by, .ack-license { color: var(--ink-2); }
+.ack-license { font-size: 12.5px; }
+.ack-actions { display: flex; justify-content: center; padding: 10px 30px 20px; }
+.ack-actions .tbtn { width: 100%; max-width: 320px; }
 .grp-title { margin: 24px 4px 8px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
 .grp { border-radius: 18px; overflow: hidden; background: var(--glass-strong); border: 1px solid var(--line); }
 .grp-row { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid var(--line); }
 .grp-row:last-child { border-bottom: 0; }
 .grp-ico { width: 22px; color: var(--accent-bright); flex: none; display: grid; place-items: center; }
 .grp-name { flex: 1; font-size: 16px; }
+/* A whole row that opens something. The ring sits inside, as the card clips its edges. */
+.grp-link { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; transition: background .15s; }
+.grp-link:hover { background: var(--chip); }
+.orr .grp-link:focus-visible { outline-offset: -3px; }
 .grp-note { margin: 10px 4px 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .grp-note a { color: var(--accent); }
 .pick { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink-2); }

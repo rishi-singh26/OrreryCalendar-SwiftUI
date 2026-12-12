@@ -226,7 +226,9 @@ const pickers = [
 // ---------- Keyboard and focus ----------
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && store.state.overlay !== 'none') open('none')
+  if (event.key !== 'Escape' || store.state.overlay === 'none') return
+  // Acknowledgements sits on top of Settings, so closing it goes back there.
+  open(store.state.overlay === 'about' ? 'settings' : 'none')
 })
 
 let shownOverlay: Overlay = 'none'
@@ -234,9 +236,9 @@ let returnFocus: HTMLElement | null = null
 
 /** Moves focus into an opening overlay and back out when it closes. */
 function syncOverlay({ overlay }: State) {
-  for (const name of ['date', 'saved', 'settings', 'share'] as const) $(`#ov-${name}`).hidden = overlay !== name
+  for (const name of ['date', 'saved', 'settings', 'share', 'about'] as const) $(`#ov-${name}`).hidden = overlay !== name
   if (overlay === shownOverlay) return
-  // Saved dates, Settings and Share are modal: nothing behind them can be reached.
+  // Every overlay but the date picker is modal: nothing behind them can be reached.
   const modal = overlay !== 'none' && overlay !== 'date'
   for (const id of ['#header', '#orrery-view', '#planet-view', '#footer']) $(id).inert = modal
   if (shownOverlay === 'none') returnFocus = document.activeElement as HTMLElement | null
@@ -263,7 +265,7 @@ function syncChrome(state: State) {
     button.setAttribute('aria-pressed', String(on))
   }
   $('#open-saved').classList.toggle('on', state.overlay === 'saved')
-  $('#open-settings').classList.toggle('on', state.overlay === 'settings')
+  $('#open-settings').classList.toggle('on', state.overlay === 'settings' || state.overlay === 'about')
   $('#open-share').classList.toggle('on', state.overlay === 'share')
 
   const play = $('#play')
