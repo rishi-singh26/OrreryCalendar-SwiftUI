@@ -33,6 +33,11 @@ struct OrreryApp: App {
         .modelContainer(modelContainer)
 #if os (macOS)
         .windowStyle(.hiddenTitleBar)
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                AboutMenuButton()
+            }
+        }
 #endif
         
 #if os(macOS)
@@ -45,6 +50,13 @@ struct OrreryApp: App {
         .windowResizability(.contentSize)
         .windowStyle(.titleBar)
         
+        Window("About Orrery", id: AboutView.windowID) {
+            AboutView()
+                .inAppNotificationOverlay()
+        }
+        .defaultSize(width: 380, height: 620)
+        .windowResizability(.contentMinSize)
+        
         Window("Acknowledgements", id: AcknowledgementsView.windowID) {
             AcknowledgementsView()
                 .inAppNotificationOverlay()
@@ -54,3 +66,16 @@ struct OrreryApp: App {
 #endif
     }
 }
+
+#if os(macOS)
+/// The app menu's About item. A view, because `openWindow` is only available from one.
+private struct AboutMenuButton: View {
+    @Environment(\.openWindow) private var openWindow
+    
+    var body: some View {
+        Button("About Orrery") {
+            openWindow(id: AboutView.windowID)
+        }
+    }
+}
+#endif

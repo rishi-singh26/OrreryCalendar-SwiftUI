@@ -34,7 +34,7 @@ struct SettingsPanel: View {
 #if os(macOS)
     @Environment(\.openWindow) private var openWindow
 #else
-    @State private var showAcknowledgements = false
+    @State private var showAbout = false
 #endif
     
 #if os(iOS)
@@ -256,12 +256,12 @@ struct SettingsPanel: View {
             Section("About") {
                 AppButton {
 #if os(macOS)
-                    openWindow(id: AcknowledgementsView.windowID)
+                    openWindow(id: AboutView.windowID)
 #else
-                    showAcknowledgements = true
+                    showAbout = true
 #endif
                 } label: {
-                    Label("Acknowledgements", systemImage: "heart.text.square")
+                    Label("About Orrery", systemImage: "info.circle")
                 }
             }
             .tint(.accentColor)
@@ -289,8 +289,8 @@ struct SettingsPanel: View {
             AppUpdateView(update: update)
         }
 #if os(iOS)
-        .sheet(isPresented: $showAcknowledgements) {
-            AcknowledgementsView()
+        .sheet(isPresented: $showAbout) {
+            AboutView()
         }
 #endif
 #if DEBUG
