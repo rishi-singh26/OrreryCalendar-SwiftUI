@@ -24,6 +24,7 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
   let shownPlanet: PlanetId | undefined
   let renderedStats = ''
   let active = false
+  let loading: Promise<void> | undefined
 
   const pills = PLANETS.map((planet) => {
     const button = el('button', 'pp', planet.name)
@@ -71,7 +72,13 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
     }
   }
 
-  return (state: State) => {
+  /** The model on screen, for the share image. `null` if it couldn't be shown. */
+  async function capture(): Promise<HTMLCanvasElement | null> {
+    await loading
+    return (await viewer?.catch(() => undefined))?.snapshot() ?? null
+  }
+
+  const render = (state: State) => {
     const visible = state.view === 'planet' && wideEnough.matches
     if (visible !== active) {
       active = visible
@@ -83,7 +90,7 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
     const planet = PLANETS[index]!
     if (visible && shownPlanet !== planet.id) {
       shownPlanet = planet.id
-      void showModel(planet)
+      loading = showModel(planet)
     }
 
     setText($('#planet-name'), planet.name)
@@ -107,4 +114,6 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
       }),
     )
   }
+
+  return { render, capture }
 }

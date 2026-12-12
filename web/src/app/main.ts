@@ -9,16 +9,16 @@ import './app.css'
 
 import { moon } from '../core/astronomy'
 import { AutoPlayTimer, rateById, RATES, step } from '../core/autoplay'
-import { isPlanetId, type PlanetId } from '../core/planets'
+import { isPlanetId, planetIndex, PLANETS, type PlanetId } from '../core/planets'
 import { DAY, formatLong, formatShort, parseISODay, toISODay, today } from '../core/utcDay'
 import { createCalendar } from './calendar'
 import { createOrreryView } from './chart'
-import { $, $$, el, setText } from './dom'
+import { $, $$, setText } from './dom'
 import { createPlanetView } from './planetView'
 import { createSaved } from './saved'
 import { loadSaved, storeSaved, type SavedDate } from './savedDates'
 import { loadSettings, RANGE_PRESETS, saveSetting, type Settings } from './settings'
-import { shareImage } from './shareImage'
+import { orreryCard, planetCard } from './shareImage'
 import { clampDay, dateRange, Store, type Overlay, type State } from './store'
 import { createTimeline } from './timeline'
 
@@ -31,6 +31,7 @@ const store = new Store({
   view: isPlanetId(linkedPlanet) ? 'planet' : 'orrery',
   overlay: 'none',
   day: clampDay(parseISODay(query.get('date') ?? '') ?? today(), dateRange(settings)),
+  jump: 0,
   planet: isPlanetId(linkedPlanet) ? linkedPlanet : 'earth',
   calMonth: null,
   settings,
@@ -70,7 +71,9 @@ const togglePlay = () => (store.state.playing ? stopPlay() : startPlay())
 /** A date change made by the visitor. Dragging the timeline always pauses playback. */
 function goTo(day: number, patch: Partial<State> = {}, scrubbing = false) {
   if (scrubbing || store.state.settings.autoPlayManualChange === 'pause') stopPlay()
-  store.set({ ...patch, day: clampDay(day, dateRange(store.state.settings)) })
+  const next = clampDay(day, dateRange(store.state.settings))
+  const jumped = !scrubbing && next !== store.state.day
+  store.set({ ...patch, day: next, jump: store.state.jump + (jumped ? 1 : 0) })
 }
 
 const open = (overlay: Overlay) => store.set({ overlay, calMonth: null })
@@ -96,6 +99,7 @@ function saveCurrent() {
   const m = moon(day)
   const entry = { id: crypto.randomUUID(), date, title: 'Saved view', note: `${m.name}, ${Math.round(m.illumination * 100)}% lit` }
   setSaved([entry, ...saved])
+  toast(`Saved ${formatShort(day)}.`)
 }
 
 // ---------- Toast ----------
@@ -115,37 +119,70 @@ for (const button of $$('[data-view]')) button.addEventListener('click', () => s
 for (const button of $$('[data-today]')) button.addEventListener('click', () => goTo(today(), { calMonth: null }))
 for (const button of $$('[data-close]')) button.addEventListener('click', () => open('none'))
 for (const button of $$('[data-open]')) button.addEventListener('click', () => open(button.dataset.open as Overlay))
-// The share button opens the same drawer, scrolled to the share card.
-$('[data-share]').addEventListener('click', () => $('#share').scrollIntoView({ block: 'end' }))
 $('#open-date').addEventListener('click', () => open(store.state.overlay === 'date' ? 'none' : 'date'))
 
 $('#prev-day').addEventListener('click', () => goTo(store.state.day - DAY))
 $('#next-day').addEventListener('click', () => goTo(store.state.day + DAY))
 $('#play').addEventListener('click', togglePlay)
 $('#save-current').addEventListener('click', saveCurrent)
+$('#bookmark').addEventListener('click', saveCurrent)
+
+// ---------- Share ----------
+
+const planetView = createPlanetView((planet) => store.set({ planet }), () => store.state)
+const preview = $<HTMLImageElement>('#share-image')
+const download = $<HTMLAnchorElement>('#download-image')
+let shareRequest = 0
+
+function clearShareImage() {
+  if (preview.src) URL.revokeObjectURL(preview.src)
+  preview.removeAttribute('src')
+  preview.hidden = true
+  download.removeAttribute('href')
+  download.setAttribute('aria-disabled', 'true')
+}
+
+/** Opens the share popup and draws a card of what is on screen. */
+async function share() {
+  // Holds the date still, so the image matches what is behind the popup.
+  stopPlay()
+  const state = store.state
+  const request = ++shareRequest
+  clearShareImage()
+  setText($('#share-status'), 'Creating image…')
+  open('share')
+
+  const planet = state.view === 'planet' ? PLANETS[planetIndex(state.planet)]! : null
+  const subject = planet?.name ?? 'the solar system'
+  try {
+    const image = planet
+      ? await planetCard(state.day, planet.id, await planetView.capture())
+      : await orreryCard(state.day, state.settings)
+    // The popup was reopened while this one was being drawn.
+    if (request !== shareRequest) return
+    preview.src = download.href = URL.createObjectURL(image)
+    preview.alt = `Share card of ${subject} on ${formatLong(state.day)}`
+    preview.hidden = false
+    download.download = `Orrery ${planet ? `${planet.name} ` : ''}${toISODay(state.day)}.png`
+    download.removeAttribute('aria-disabled')
+    setText($('#share-status'), '')
+  } catch (error) {
+    console.error(error)
+    if (request === shareRequest) setText($('#share-status'), 'Couldn’t create the image.')
+  }
+}
+
+$('#open-share').addEventListener('click', share)
 
 $('#copy-link').addEventListener('click', async () => {
   const url = new URL(location.pathname, location.origin)
   url.searchParams.set('date', toISODay(store.state.day))
+  if (store.state.view === 'planet') url.searchParams.set('planet', store.state.planet)
   try {
     await navigator.clipboard.writeText(url.href)
     toast('Link copied.')
   } catch {
     toast('Couldn’t copy the link.')
-  }
-})
-
-$('#save-image').addEventListener('click', async () => {
-  const { day } = store.state
-  try {
-    const link = el('a')
-    link.href = URL.createObjectURL(await shareImage(day))
-    link.download = `Orrery ${toISODay(day)}.png`
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-  } catch (error) {
-    console.error(error)
-    toast('Couldn’t save the image.')
   }
 })
 
@@ -185,10 +222,10 @@ let returnFocus: HTMLElement | null = null
 
 /** Moves focus into an opening overlay and back out when it closes. */
 function syncOverlay({ overlay }: State) {
-  for (const name of ['date', 'saved', 'settings'] as const) $(`#ov-${name}`).hidden = overlay !== name
+  for (const name of ['date', 'saved', 'settings', 'share'] as const) $(`#ov-${name}`).hidden = overlay !== name
   if (overlay === shownOverlay) return
-  // Saved dates and Settings are modal: nothing behind them can be reached.
-  const modal = overlay === 'saved' || overlay === 'settings'
+  // Saved dates, Settings and Share are modal: nothing behind them can be reached.
+  const modal = overlay !== 'none' && overlay !== 'date'
   for (const id of ['#header', '#orrery-view', '#planet-view', '#footer']) $(id).inert = modal
   if (shownOverlay === 'none') returnFocus = document.activeElement as HTMLElement | null
   shownOverlay = overlay
@@ -215,6 +252,7 @@ function syncChrome(state: State) {
   }
   $('#open-saved').classList.toggle('on', state.overlay === 'saved')
   $('#open-settings').classList.toggle('on', state.overlay === 'settings')
+  $('#open-share').classList.toggle('on', state.overlay === 'share')
 
   const play = $('#play')
   play.hidden = $('#speed-wrap').hidden = !settings.autoPlayEnabled
@@ -235,7 +273,7 @@ function syncChrome(state: State) {
 const renderers = [
   syncChrome,
   createOrreryView(openPlanet),
-  createPlanetView((planet) => store.set({ planet }), () => store.state),
+  planetView.render,
   createTimeline(
     () => store.state.day,
     (day) => goTo(day),

@@ -4,13 +4,15 @@ import type { SavedDate } from './savedDates'
 import type { Settings } from './settings'
 
 export type View = 'orrery' | 'planet'
-export type Overlay = 'none' | 'date' | 'saved' | 'settings'
+export type Overlay = 'none' | 'date' | 'saved' | 'settings' | 'share'
 
 export interface State {
   view: View
   overlay: Overlay
   /** UTC midnight of the selected day. */
   day: number
+  /** Counts date jumps, which the chart animates (scrubbing and Auto Play don't count). */
+  jump: number
   planet: PlanetId
   /** The month the date picker shows; `null` follows the selected day. */
   calMonth: { year: number; month: number } | null

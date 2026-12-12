@@ -146,6 +146,10 @@ export function createViewer(host: HTMLElement) {
       zoom = 1
       reset = null
       pivot.clear().add(model)
+      // Posed now rather than on the next tick, so a snapshot can't catch the last pose.
+      pivot.quaternion.copy(orientation)
+      camera.zoom = zoom
+      camera.updateProjectionMatrix()
       canvas.setAttribute('aria-label', `3D model of ${name}. Drag to rotate, pinch or scroll to zoom.`)
       if (!canvas.isConnected) host.append(canvas)
       frame()
@@ -162,6 +166,17 @@ export function createViewer(host: HTMLElement) {
     },
     setSpinning(value: boolean) {
       spinning = value
+    },
+    /** A copy of the model as it is posed now, or `null` when none is showing. */
+    snapshot(): HTMLCanvasElement | null {
+      if (!canvas.isConnected || !canvas.width || !canvas.height) return null
+      // The drawing buffer is only readable straight after a render.
+      renderer.render(scene, camera)
+      const copy = document.createElement('canvas')
+      copy.width = canvas.width
+      copy.height = canvas.height
+      copy.getContext('2d')!.drawImage(canvas, 0, 0)
+      return copy
     },
     reset() {
       reset = { from: orientation.clone(), zoom, t: 0 }

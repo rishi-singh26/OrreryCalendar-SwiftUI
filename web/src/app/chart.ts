@@ -2,6 +2,7 @@
 import { moon, planetPosition } from '../core/astronomy'
 import { moonPath } from '../core/moonShape'
 import { chartPosition, orbitRadius, PLANETS, type PlanetId } from '../core/planets'
+import { easeOut, sweepDelta, sweepDuration } from '../core/sweep'
 import { $, $$, el, setText } from './dom'
 import type { State } from './store'
 
@@ -10,7 +11,15 @@ export function createOrreryView(openPlanet: (id: PlanetId) => void) {
   const orbits = $<SVGGElement>('#orbits')
   const halo = $<SVGCircleElement>('#halo')
   const root = $('#root')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let renderedDay: number | undefined
+  let seenJump = 0
+  let frame = 0
+  // Longitudes by orbit: where each dot is now, where it is heading (not wrapped to
+  // 360, so a new jump can carry on from mid-flight) and the selected day's value.
+  const shown: number[] = []
+  let ends: number[] = []
+  let longitudes: number[] = []
 
   const planets = PLANETS.map((planet, index) => {
     const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
@@ -41,6 +50,32 @@ export function createOrreryView(openPlanet: (id: PlanetId) => void) {
     return { planet, index, dot, label, longitude, distance }
   })
 
+  function place(index: number, longitude: number) {
+    const { planet, dot, label } = planets[index]!
+    const { x, y } = chartPosition(index, longitude)
+    shown[index] = longitude
+    dot.style.left = label.style.left = `${x}%`
+    dot.style.top = `${y}%`
+    label.style.top = `${y - planet.size / 12.8 - 1.2}%`
+  }
+
+  /** Sends the dots along their orbits to the new day's positions. */
+  function travel(next: number[], forward: boolean) {
+    const from = [...shown]
+    ends = next.map((longitude, i) => ends[i]! + sweepDelta(longitudes[i]!, longitude, forward))
+    const start = performance.now()
+    const step = (now: number) => {
+      let moving = false
+      from.forEach((angle, i) => {
+        const progress = easeOut((now - start) / sweepDuration(i, from.length))
+        place(i, angle + (ends[i]! - angle) * progress)
+        moving ||= progress < 1
+      })
+      if (moving) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+  }
+
   return (state: State) => {
     const { settings, day } = state
     orbits.style.display = settings.showOrbits ? '' : 'none'
@@ -48,18 +83,27 @@ export function createOrreryView(openPlanet: (id: PlanetId) => void) {
     root.classList.toggle('large-moon', settings.largeMoon)
     for (const { label } of planets) label.hidden = !settings.showLabels
 
+    const jumped = state.jump !== seenJump
+    seenJump = state.jump
     if (day === renderedDay) return
+    // Date jumps sweep round the orbits; scrubbing and Auto Play follow the date directly.
+    const animate = jumped && renderedDay !== undefined && state.view === 'orrery' && !reducedMotion.matches
+    const forward = day > (renderedDay ?? day)
     renderedDay = day
 
-    for (const { planet, index, dot, label, longitude, distance } of planets) {
+    const next = planets.map(({ planet, longitude, distance }) => {
       const position = planetPosition(planet.id, day)
-      const { x, y } = chartPosition(index, position.longitude)
-      dot.style.left = label.style.left = `${x}%`
-      dot.style.top = `${y}%`
-      label.style.top = `${y - planet.size / 12.8 - 1.2}%`
       setText(longitude, `${position.longitude.toFixed(1)}°`)
       setText(distance, `${position.au.toFixed(2)} AU`)
+      return position.longitude
+    })
+    cancelAnimationFrame(frame)
+    if (animate) travel(next, forward)
+    else {
+      next.forEach((longitude, i) => place(i, longitude))
+      ends = [...next]
     }
+    longitudes = next
 
     const m = moon(day)
     const percent = `${Math.round(m.illumination * 100)}%`

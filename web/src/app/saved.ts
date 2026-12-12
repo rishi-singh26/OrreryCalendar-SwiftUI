@@ -1,7 +1,5 @@
-// The saved dates drawer and its share card.
-import { planetPosition } from '../core/astronomy'
-import { chartPosition, PLANETS } from '../core/planets'
-import { formatLong, formatShort, parseISODay } from '../core/utcDay'
+// The saved dates drawer.
+import { formatShort, parseISODay } from '../core/utcDay'
 import { $, el, setText } from './dom'
 import type { SavedDate } from './savedDates'
 import { dateRange, type State } from './store'
@@ -13,16 +11,8 @@ const DELETE_ICON =
 
 export function createSaved(pick: (day: number) => void, remove: (id: string) => void) {
   const list = $('#saved-list')
-  const sky = $('#polaroid-sky')
   let renderedList: SavedDate[] | undefined
   let renderedRange = ''
-
-  const dots = PLANETS.map((planet) => {
-    const dot = el('div', 'pl-dot')
-    dot.style.width = dot.style.height = `${planet.size / 6.4}%`
-    sky.append(dot)
-    return dot
-  })
 
   const row = (entry: SavedDate, day: number, inRange: boolean) => {
     const wrap = el('div', 'sv-row')
@@ -63,11 +53,5 @@ export function createSaved(pick: (day: number) => void, remove: (id: string) =>
     }
 
     setText($('#save-date'), formatShort(state.day))
-    setText($('#polaroid-date'), formatLong(state.day))
-    PLANETS.forEach((planet, i) => {
-      const { x, y } = chartPosition(i, planetPosition(planet.id, state.day).longitude)
-      dots[i]!.style.left = `${x}%`
-      dots[i]!.style.top = `${y}%`
-    })
   }
 }

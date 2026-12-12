@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { easeOut, sweepDelta, sweepDuration } from '../src/core/sweep'
 import { formatDistance, illuminationOf, measurements, moon, phaseName, planetPosition } from '../src/core/astronomy'
 import { RATES, rateById, step } from '../src/core/autoplay'
 import { moonPath } from '../src/core/moonShape'
@@ -95,5 +96,20 @@ describe('chart', () => {
   it('runs longitude counter-clockwise', () => {
     expect(chartPosition(0, 0).x).toBeGreaterThan(50)
     expect(chartPosition(PLANETS.length - 1, 90).y).toBeLessThan(50)
+  })
+})
+
+describe('orbit sweep', () => {
+  it('goes counter-clockwise forward in time and clockwise backward, whichever is shorter', () => {
+    expect(sweepDelta(350, 10, true)).toBe(20)
+    expect(sweepDelta(10, 350, true)).toBe(340)
+    expect(sweepDelta(10, 350, false)).toBe(-20)
+    expect(sweepDelta(350, 10, false)).toBe(-340)
+    expect(sweepDelta(90, 90, false)).toBe(0)
+  })
+
+  it('eases out, with outer orbits taking longer', () => {
+    expect([easeOut(0), easeOut(0.5), easeOut(1), easeOut(2)]).toEqual([0, 0.875, 1, 1])
+    expect([sweepDuration(0, 8), sweepDuration(7, 8)]).toEqual([500, 1300])
   })
 })
