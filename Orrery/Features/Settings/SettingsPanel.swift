@@ -30,6 +30,7 @@ struct SettingsPanel: View {
     /// Outcome of the last manual check, when there's no update to show.
     @State private var updateStatus: String?
     @State private var foundUpdate: AppUpdate?
+    @State private var showAcknowledgements = false
     
 #if os(iOS)
     @State private var showIconPicker: Bool = false
@@ -246,6 +247,16 @@ struct SettingsPanel: View {
                 .appIconPicker(isPresented: $showIconPicker)
             }
 #endif
+            
+            Section("About") {
+                AppButton {
+                    showAcknowledgements = true
+                } label: {
+                    Label("Acknowledgements", systemImage: "heart.text.square")
+                }
+            }
+            .tint(.accentColor)
+            
 #if DEBUG
             Section {
                 Button("Notification Test") {
@@ -267,6 +278,9 @@ struct SettingsPanel: View {
         // popover and doesn't exist in the macOS Settings window.
         .sheet(item: presentedUpdate) { update in
             AppUpdateView(update: update)
+        }
+        .sheet(isPresented: $showAcknowledgements) {
+            AcknowledgementsView()
         }
 #if DEBUG
         .sheet(isPresented: $showNotificationTest) {

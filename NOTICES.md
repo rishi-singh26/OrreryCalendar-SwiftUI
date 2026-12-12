@@ -12,4 +12,6 @@ positions and Moon phase entirely on-device, with no network dependency.
 
 The vendored files are unmodified except for a short provenance comment prepended
 to each noting the pinned tag. To update to a newer release, re-fetch both files
-from the desired tag and update the comment and this notice.
+from the desired tag and update the comment, this notice, and the version and
+license text in
+[`AcknowledgementsView.swift`](Orrery/Features/Acknowledgements/AcknowledgementsView.swift).
