@@ -10,7 +10,12 @@ export default defineConfig({
     // three.js is loaded only when a planet is opened, so its size is expected.
     chunkSizeWarningLimit: 800,
     rolldownOptions: {
-      input: { landing: path('index.html'), app: path('app/index.html') },
+      input: {
+        landing: path('index.html'),
+        app: path('app/index.html'),
+        privacy: path('privacy-policy.html'),
+        terms: path('terms-of-service.html'),
+      },
     },
   },
 })

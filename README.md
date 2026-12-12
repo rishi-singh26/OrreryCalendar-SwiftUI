@@ -61,7 +61,9 @@ npm test         # unit tests
 npm run build    # type-check, then write the site to web/dist
 ```
 
-[The workflow](.github/workflows/web.yml) tests, builds and deploys the site when a change to `web/` reaches `main`; it can also be run by hand from the Actions tab. Pull requests labelled `web-app` are tested and built without deploying. Build output isn't committed. Once, in the repository's settings, set **Pages → Source** to **GitHub Actions**.
+[The workflow](.github/workflows/web.yml) tests, builds and deploys the site when a change to `web/` reaches `main`; it can also be run by hand from the Actions tab. Pull requests labelled `web-app` are tested and built without deploying. Build output isn't committed. Once, in the repository's settings, set **Pages → Source** to **GitHub Actions** and **Pages → Custom domain** to `orrery.rishisingh.in`, and point that domain's DNS at GitHub Pages.
+
+The site includes the [privacy policy](web/privacy-policy.html) and [terms of service](web/terms-of-service.html) for both the web app and the Swift app, which links to them at that domain. Update them, and their effective dates, whenever either app starts handling data differently.
 
 It computes positions with the same release of Astronomy Engine as the app (its JavaScript package). Settings and saved dates are kept in the browser and don't sync with the app.
 
