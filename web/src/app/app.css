@@ -225,13 +225,15 @@ body { margin: 0; }
 }
 
 /* overlays */
-.overlay { position: absolute; inset: 0; z-index: 10; }
-.scrim { position: absolute; inset: 0; width: 100%; background: var(--scrim); border: 0; padding: 0; cursor: default; }
+:where(.orr dialog) { inset: auto; margin: 0; padding: 0; max-width: none; max-height: none; color: inherit; }
+/* The layouts below set `display`, which would otherwise show a closed dialog. */
+.orr dialog:not([open]) { display: none; }
+.orr dialog::backdrop { background: var(--scrim, rgba(60, 30, 10, 0.22)); }
 .popover, .drawer, .modal {
   position: absolute; border: 1px solid var(--line); box-shadow: var(--shadow);
   -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px);
 }
-.popover { top: 76px; left: 28px; width: 368px; padding: 20px; border-radius: 26px; background: var(--glass-strong); }
+.popover { z-index: 10; top: 76px; left: 28px; width: 368px; padding: 20px; border-radius: 26px; background: var(--glass-strong); }
 .popover-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .popover-head h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
 .popover-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -248,7 +250,7 @@ body { margin: 0; }
 .orr.dark .cal-d.on { color: var(--on-accent); }
 
 .drawer {
-  top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100% - 24px)); border-radius: 30px;
+  top: 12px; right: 12px; bottom: 12px; height: auto; width: min(420px, calc(100% - 24px)); border-radius: 30px;
   background: var(--glass-strong); display: flex; flex-direction: column; overflow: hidden;
 }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; }
@@ -328,7 +330,7 @@ body { margin: 0; }
 .sw[aria-checked="true"]::after { left: 23px; }
 
 .toast {
-  position: absolute; left: 50%; bottom: 112px; z-index: 20; transform: translate(-50%, 8px); padding: 12px 18px; border-radius: 22px;
+  position: fixed; inset: auto; left: 50%; bottom: 112px; margin: 0; overflow: visible; color: inherit; transform: translate(-50%, 8px); padding: 12px 18px; border-radius: 22px;
   background: var(--glass-strong); box-shadow: var(--shadow); font-size: 14px; font-weight: 500; white-space: nowrap;
   opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility .2s;
 }
@@ -343,7 +345,7 @@ body { margin: 0; }
 
 @media (max-width: 767px) {
   .orr { min-height: 0; }
-  .orr-shell, .overlay, .toast { display: none !important; }
+  .orr-shell, .orr dialog, .toast { display: none !important; }
   .orr-gate { display: flex; }
 }
 @media (max-width: 1100px) {

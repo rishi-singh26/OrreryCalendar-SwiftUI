@@ -149,212 +149,197 @@
   </div>
 
   <!-- ===== OVERLAY: DATE PICKER ===== -->
-  <div class="overlay" id="ov-date" hidden>
-    <button type="button" class="scrim" style="background: transparent" data-close aria-label="Close date picker" tabindex="-1"></button>
-    <div role="dialog" aria-label="Choose a date" class="popover" tabindex="-1">
-      <div class="popover-head">
-        <h2 id="cal-title" aria-live="polite"></h2>
-        <div style="display: flex; gap: 6px">
-          <button type="button" class="ibtn small" data-month="-12" aria-label="Previous year"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-7 7 7 7M19 5l-7 7 7 7"></path></svg></button>
-          <button type="button" class="ibtn small" data-month="-1" aria-label="Previous month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7"></path></svg></button>
-          <button type="button" class="ibtn small" data-month="1" aria-label="Next month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l7 7-7 7"></path></svg></button>
-          <button type="button" class="ibtn small" data-month="12" aria-label="Next year"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"></path></svg></button>
-        </div>
-      </div>
-      <div class="cal cal-head" style="margin-bottom: 4px"><span class="label">Sun</span><span class="label">Mon</span><span class="label">Tue</span><span class="label">Wed</span><span class="label">Thu</span><span class="label">Fri</span><span class="label">Sat</span></div>
-      <div class="cal" id="cal"></div>
-      <div class="popover-foot">
-        <span style="font-size: 13px; color: var(--ink-3)">Range: <span id="range-label"></span></span>
-        <div style="display: flex; gap: 8px">
-          <button type="button" class="tbtn" style="height: 38px" data-today>Today</button>
-          <button type="button" class="tbtn accent" style="height: 38px" data-close>Done</button>
-        </div>
+  <dialog id="ov-date" aria-label="Choose a date" class="popover" tabindex="-1">
+    <div class="popover-head">
+      <h2 id="cal-title" aria-live="polite"></h2>
+      <div style="display: flex; gap: 6px">
+        <button type="button" class="ibtn small" data-month="-12" aria-label="Previous year"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l-7 7 7 7M19 5l-7 7 7 7"></path></svg></button>
+        <button type="button" class="ibtn small" data-month="-1" aria-label="Previous month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7"></path></svg></button>
+        <button type="button" class="ibtn small" data-month="1" aria-label="Next month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l7 7-7 7"></path></svg></button>
+        <button type="button" class="ibtn small" data-month="12" aria-label="Next year"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-  </div>
+    <div class="cal cal-head" style="margin-bottom: 4px"><span class="label">Sun</span><span class="label">Mon</span><span class="label">Tue</span><span class="label">Wed</span><span class="label">Thu</span><span class="label">Fri</span><span class="label">Sat</span></div>
+    <div class="cal" id="cal"></div>
+    <div class="popover-foot">
+      <span style="font-size: 13px; color: var(--ink-3)">Range: <span id="range-label"></span></span>
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="tbtn" style="height: 38px" data-today>Today</button>
+        <button type="button" class="tbtn accent" style="height: 38px" data-close>Done</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- ===== OVERLAY: SAVED ===== -->
-  <div class="overlay" id="ov-saved" hidden>
-    <button type="button" class="scrim" data-close aria-label="Close saved dates" tabindex="-1"></button>
-    <aside role="dialog" aria-modal="true" aria-label="Saved dates" class="drawer" tabindex="-1">
-      <div class="sheet-head" style="padding: 22px 22px 10px">
-        <h2>Saved Dates</h2>
-        <button type="button" class="ibtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-      </div>
-      <div class="drawer-body">
-        <button type="button" class="tbtn accent" id="save-current" style="width: calc(100% - 16px); margin: 4px 8px 14px; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"></path></svg>Save <span id="save-date"></span></button>
-        <div id="saved-list"></div>
-        <p class="saved-empty" id="saved-empty">No saved dates yet. Save a date to see it here.</p>
-      </div>
-    </aside>
-  </div>
+  <dialog id="ov-saved" aria-label="Saved dates" class="drawer" tabindex="-1">
+    <div class="sheet-head" style="padding: 22px 22px 10px">
+      <h2>Saved Dates</h2>
+      <button type="button" class="ibtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    <div class="drawer-body">
+      <button type="button" class="tbtn accent" id="save-current" style="width: calc(100% - 16px); margin: 4px 8px 14px; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"></path></svg>Save <span id="save-date"></span></button>
+      <div id="saved-list"></div>
+      <p class="saved-empty" id="saved-empty">No saved dates yet. Save a date to see it here.</p>
+    </div>
+  </dialog>
 
   <!-- ===== OVERLAY: SHARE ===== -->
-  <div class="overlay" id="ov-share" hidden>
-    <button type="button" class="scrim" data-close aria-label="Close share" tabindex="-1"></button>
-    <div role="dialog" aria-modal="true" aria-label="Share" class="modal share-modal" tabindex="-1">
-      <div class="sheet-head" style="padding: 22px 24px 8px">
-        <h2>Share</h2>
-        <button type="button" class="ibtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-      </div>
-      <div class="modal-body">
-        <div class="share-preview">
-          <p id="share-status" class="saved-empty" role="status"></p>
-          <img id="share-image" alt="" hidden>
-        </div>
-      </div>
-      <div class="share-actions">
-        <button type="button" class="tbtn" id="copy-link">Copy link</button>
-        <a class="tbtn accent" id="download-image">Download</a>
+  <dialog id="ov-share" aria-label="Share" class="modal share-modal" tabindex="-1">
+    <div class="sheet-head" style="padding: 22px 24px 8px">
+      <h2>Share</h2>
+      <button type="button" class="ibtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="share-preview">
+        <p id="share-status" class="saved-empty" role="status"></p>
+        <img id="share-image" alt="" hidden>
       </div>
     </div>
-  </div>
+    <div class="share-actions">
+      <button type="button" class="tbtn" id="copy-link">Copy link</button>
+      <a class="tbtn accent" id="download-image">Download</a>
+    </div>
+  </dialog>
 
   <!-- ===== OVERLAY: SETTINGS ===== -->
-  <div class="overlay" id="ov-settings" hidden>
-    <button type="button" class="scrim" data-close aria-label="Close settings" tabindex="-1"></button>
-    <div role="dialog" aria-modal="true" aria-label="Settings" class="modal" tabindex="-1">
-      <div class="sheet-head" style="padding: 22px 24px 8px">
-        <h2>Settings</h2>
-        <button type="button" class="ibtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  <dialog id="ov-settings" aria-label="Settings" class="modal" tabindex="-1">
+    <div class="sheet-head" style="padding: 22px 24px 8px">
+      <h2>Settings</h2>
+      <button type="button" class="ibtn" data-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    <div class="modal-body">
+      <h3 class="grp-title" style="margin-top: 10px">Display</h3>
+      <div class="grp">
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="3.5"></circle></svg></span>
+            <span id="lbl-showOrbits" class="grp-name">Show Orbits</span>
+            <button type="button" role="switch" aria-labelledby="lbl-showOrbits" class="sw" data-switch="showOrbits"></button>
+          </div>
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h9M5 17h11"></path></svg></span>
+            <span id="lbl-showLabels" class="grp-name">Planet Labels</span>
+            <button type="button" role="switch" aria-labelledby="lbl-showLabels" class="sw" data-switch="showLabels"></button>
+          </div>
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"></path></svg></span>
+            <span id="lbl-showSunHalo" class="grp-name">Sun Halo</span>
+            <button type="button" role="switch" aria-labelledby="lbl-showSunHalo" class="sw" data-switch="showSunHalo"></button>
+          </div>
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"></path></svg></span>
+            <span id="lbl-largeMoon" class="grp-name">Large Moon Discs</span>
+            <button type="button" role="switch" aria-labelledby="lbl-largeMoon" class="sw" data-switch="largeMoon"></button>
+          </div>
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path></svg></span>
+            <span class="grp-name">Appearance</span>
+            <div class="seg appearance" role="group" aria-label="Appearance">
+              <button type="button" class="seg-b" data-appearance="system">System</button>
+              <button type="button" class="seg-b" data-appearance="light">Light</button>
+              <button type="button" class="seg-b" data-appearance="dark">Dark</button>
+            </div>
+          </div>
       </div>
-      <div class="modal-body">
-        <h3 class="grp-title" style="margin-top: 10px">Display</h3>
-        <div class="grp">
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="3.5"></circle></svg></span>
-              <span id="lbl-showOrbits" class="grp-name">Show Orbits</span>
-              <button type="button" role="switch" aria-labelledby="lbl-showOrbits" class="sw" data-switch="showOrbits"></button>
-            </div>
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h9M5 17h11"></path></svg></span>
-              <span id="lbl-showLabels" class="grp-name">Planet Labels</span>
-              <button type="button" role="switch" aria-labelledby="lbl-showLabels" class="sw" data-switch="showLabels"></button>
-            </div>
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"></path></svg></span>
-              <span id="lbl-showSunHalo" class="grp-name">Sun Halo</span>
-              <button type="button" role="switch" aria-labelledby="lbl-showSunHalo" class="sw" data-switch="showSunHalo"></button>
-            </div>
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"></path></svg></span>
-              <span id="lbl-largeMoon" class="grp-name">Large Moon Discs</span>
-              <button type="button" role="switch" aria-labelledby="lbl-largeMoon" class="sw" data-switch="largeMoon"></button>
-            </div>
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path></svg></span>
-              <span class="grp-name">Appearance</span>
-              <div class="seg appearance" role="group" aria-label="Appearance">
-                <button type="button" class="seg-b" data-appearance="system">System</button>
-                <button type="button" class="seg-b" data-appearance="light">Light</button>
-                <button type="button" class="seg-b" data-appearance="dark">Dark</button>
-              </div>
-            </div>
-        </div>
 
-        <h3 class="grp-title">Auto Play</h3>
-        <div class="grp">
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg></span>
-              <span id="lbl-autoPlayEnabled" class="grp-name">Enable Auto Play</span>
-              <button type="button" role="switch" aria-labelledby="lbl-autoPlayEnabled" class="sw" data-switch="autoPlayEnabled"></button>
-            </div>
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 13l4-4M12 2.5v2"></path></svg></span>
-              <label for="set-rate" class="grp-name">Speed</label>
-              <span class="pick"><select id="set-rate"></select><svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"></path></svg></span>
-            </div>
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8 12h8M13 9l3 3-3 3"></path></svg></span>
-              <label for="set-direction" class="grp-name">Direction</label>
-              <span class="pick"><select id="set-direction"></select><svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"></path></svg></span>
-            </div>
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></span>
-              <label for="set-manualChange" class="grp-name">When I change the date</label>
-              <span class="pick"><select id="set-manualChange"></select><svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"></path></svg></span>
-            </div>
-        </div>
-        <p class="grp-note">Shows a Play button that moves the date automatically. Dragging the timeline always pauses; the last option applies to the date picker, Today and saved dates.</p>
+      <h3 class="grp-title">Auto Play</h3>
+      <div class="grp">
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg></span>
+            <span id="lbl-autoPlayEnabled" class="grp-name">Enable Auto Play</span>
+            <button type="button" role="switch" aria-labelledby="lbl-autoPlayEnabled" class="sw" data-switch="autoPlayEnabled"></button>
+          </div>
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 13l4-4M12 2.5v2"></path></svg></span>
+            <label for="set-rate" class="grp-name">Speed</label>
+            <span class="pick"><select id="set-rate"></select><svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"></path></svg></span>
+          </div>
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8 12h8M13 9l3 3-3 3"></path></svg></span>
+            <label for="set-direction" class="grp-name">Direction</label>
+            <span class="pick"><select id="set-direction"></select><svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"></path></svg></span>
+          </div>
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></span>
+            <label for="set-manualChange" class="grp-name">When I change the date</label>
+            <span class="pick"><select id="set-manualChange"></select><svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"></path></svg></span>
+          </div>
+      </div>
+      <p class="grp-note">Shows a Play button that moves the date automatically. Dragging the timeline always pauses; the last option applies to the date picker, Today and saved dates.</p>
 
-        <h3 class="grp-title">Data</h3>
-        <div class="grp">
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"></path></svg></span>
-              <label for="set-rangeYears" class="grp-name">Date range</label>
-              <span class="pick"><select id="set-rangeYears"></select><svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"></path></svg></span>
-            </div>
-            <div class="grp-row">
-              <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg></span>
-              <span class="grp-name">Orrery for iPhone, iPad and Mac</span>
-              <a class="pick store-link" href="https://apps.apple.com/app/id6808097388" target="_blank" rel="noopener">App Store ›</a>
-            </div>
-        </div>
-        <p class="grp-note">Positions are calculated in your browser. Nothing is sent to a server.</p>
-        <div class="grp" style="margin-top: 24px">
-          <button type="button" class="grp-row grp-link" id="open-about" data-open="about" aria-haspopup="dialog">
-            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.5 7.5 4.5c1.8 0 3.5 1 4.5 2.7 1-1.7 2.7-2.7 4.5-2.7 2.5 0 4.5 2.1 4.5 4.7 0 3.4-2.5 6.8-9 11.3z"></path></svg></span>
-            <span class="grp-name">Acknowledgements</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l7 7-7 7"></path></svg>
-          </button>
-        </div>
+      <h3 class="grp-title">Data</h3>
+      <div class="grp">
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"></path></svg></span>
+            <label for="set-rangeYears" class="grp-name">Date range</label>
+            <span class="pick"><select id="set-rangeYears"></select><svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"></path></svg></span>
+          </div>
+          <div class="grp-row">
+            <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg></span>
+            <span class="grp-name">Orrery for iPhone, iPad and Mac</span>
+            <a class="pick store-link" href="https://apps.apple.com/app/id6808097388" target="_blank" rel="noopener">App Store ›</a>
+          </div>
+      </div>
+      <p class="grp-note">Positions are calculated in your browser. Nothing is sent to a server.</p>
+      <div class="grp" style="margin-top: 24px">
+        <button type="button" class="grp-row grp-link" id="open-about" data-open="about" aria-haspopup="dialog">
+          <span class="grp-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.5 7.5 4.5c1.8 0 3.5 1 4.5 2.7 1-1.7 2.7-2.7 4.5-2.7 2.5 0 4.5 2.1 4.5 4.7 0 3.4-2.5 6.8-9 11.3z"></path></svg></span>
+          <span class="grp-name">Acknowledgements</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l7 7-7 7"></path></svg>
+        </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ===== OVERLAY: ACKNOWLEDGEMENTS ===== -->
-  <div class="overlay" id="ov-about" hidden>
-    <button type="button" class="scrim" data-open="settings" aria-label="Back to Settings" tabindex="-1"></button>
-    <div role="dialog" aria-modal="true" aria-labelledby="ack-title" class="modal ack-modal" tabindex="-1">
-      <div style="display: flex; justify-content: flex-end; padding: 18px 18px 0">
-        <button type="button" class="ibtn" data-open="settings" aria-label="Back to Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-      </div>
-      <div class="modal-body">
-        <div class="ack-head">
-          <span class="ack-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.5 7.5 4.5c1.8 0 3.5 1 4.5 2.7 1-1.7 2.7-2.7 4.5-2.700 2.5 0 4.5 2.1 4.5 4.7 0 3.4-2.5 6.8-9 11.3z"></path></svg></span>
-          <h2 id="ack-title">Acknowledgements</h2>
-          <p>Orrery is built with open-source software and 3D models.</p>
-        </div>
-
-        <section class="ack-section">
-          <h3>Astronomy Engine</h3>
-          <p>Computes planet positions and Moon phase entirely on your device.</p>
-          <p class="ack-by">By Don Cross · v2.1.19</p>
-          <p class="ack-license">MIT License</p>
-          <p class="ack-license">Copyright (c) 2019-2023 Don Cross &lt;cosinekitty@gmail.com&gt;</p>
-          <p class="ack-license">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
-          <p class="ack-license">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
-          <p class="ack-license">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
-        </section>
-
-        <section class="ack-section">
-          <h3>3D models</h3>
-          <ul>
-            <li><b>Mercury</b>: <a href="https://sketchfab.com/3d-models/mercury-enhanced-color-5931d130a5204419b3323dd41f3506b1" target="_blank" rel="noopener">“Mercury enhanced color”</a> by kongle, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
-            <li><b>Venus</b>: <a href="https://sketchfab.com/3d-models/venus-d497ce25553447f3b7b679110c85cfa1" target="_blank" rel="noopener">“Venus”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-            <li><b>Earth</b>: <a href="https://sketchfab.com/3d-models/earth-41fc80d85dfd480281f21b74b2de2faa" target="_blank" rel="noopener">“Earth”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-            <li><b>Mars</b>: <a href="https://sketchfab.com/3d-models/planet-mars-nasa-mars-landing-2021-f735027736264c41b980193ee0aaf651" target="_blank" rel="noopener">“Planet Mars - NASA Mars Landing 2021”</a> by Thomas Flynn, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></li>
-            <li><b>Jupiter</b>: <a href="https://science.nasa.gov/resource/jupiter-3d-model/" target="_blank" rel="noopener">“Jupiter 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
-            <li><b>Saturn</b>: <a href="https://science.nasa.gov/resource/saturn-3d-model/" target="_blank" rel="noopener">“Saturn 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
-            <li><b>Uranus</b>: <a href="https://science.nasa.gov/resource/uranus-3d-model/" target="_blank" rel="noopener">“Uranus 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
-            <li><b>Neptune</b>: <a href="https://sketchfab.com/3d-models/neptune-947a405a0a4348f9a49ff4bd3ed3cc4b" target="_blank" rel="noopener">“Neptune”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-          </ul>
-          <p class="ack-by">The models were converted from USDZ to glTF for the web, with textures recompressed and the largest scaled down. The converted Mercury model is shared under the same CC BY-SA 4.0 licence.</p>
-        </section>
-
-        <section class="ack-section">
-          <h3>Libraries and fonts</h3>
-          <p>three.js (MIT), Inter and JetBrains Mono (SIL Open Font License 1.1).</p>
-          <p><a href="../licenses.txt">All licence texts</a></p>
-        </section>
-      </div>
-      <div class="ack-actions">
-        <a class="tbtn accent" href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">View on GitHub</a>
-      </div>
+  <dialog id="ov-about" aria-labelledby="ack-title" class="modal ack-modal" tabindex="-1">
+    <div style="display: flex; justify-content: flex-end; padding: 18px 18px 0">
+      <button type="button" class="ibtn" data-open="settings" aria-label="Back to Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>
-  </div>
+    <div class="modal-body">
+      <div class="ack-head">
+        <span class="ack-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.5 7.5 4.5c1.8 0 3.5 1 4.5 2.7 1-1.7 2.7-2.7 4.5-2.700 2.5 0 4.5 2.1 4.5 4.7 0 3.4-2.5 6.8-9 11.3z"></path></svg></span>
+        <h2 id="ack-title">Acknowledgements</h2>
+        <p>Orrery is built with open-source software and 3D models.</p>
+      </div>
 
-  <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+      <section class="ack-section">
+        <h3>Astronomy Engine</h3>
+        <p>Computes planet positions and Moon phase entirely on your device.</p>
+        <p class="ack-by">By Don Cross · v2.1.19</p>
+        <p class="ack-license">MIT License</p>
+        <p class="ack-license">Copyright (c) 2019-2023 Don Cross &lt;cosinekitty@gmail.com&gt;</p>
+        <p class="ack-license">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+        <p class="ack-license">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+        <p class="ack-license">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+      </section>
+
+      <section class="ack-section">
+        <h3>3D models</h3>
+        <ul>
+          <li><b>Mercury</b>: <a href="https://sketchfab.com/3d-models/mercury-enhanced-color-5931d130a5204419b3323dd41f3506b1" target="_blank" rel="noopener">“Mercury enhanced color”</a> by kongle, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><b>Venus</b>: <a href="https://sketchfab.com/3d-models/venus-d497ce25553447f3b7b679110c85cfa1" target="_blank" rel="noopener">“Venus”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><b>Earth</b>: <a href="https://sketchfab.com/3d-models/earth-41fc80d85dfd480281f21b74b2de2faa" target="_blank" rel="noopener">“Earth”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><b>Mars</b>: <a href="https://sketchfab.com/3d-models/planet-mars-nasa-mars-landing-2021-f735027736264c41b980193ee0aaf651" target="_blank" rel="noopener">“Planet Mars - NASA Mars Landing 2021”</a> by Thomas Flynn, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></li>
+          <li><b>Jupiter</b>: <a href="https://science.nasa.gov/resource/jupiter-3d-model/" target="_blank" rel="noopener">“Jupiter 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
+          <li><b>Saturn</b>: <a href="https://science.nasa.gov/resource/saturn-3d-model/" target="_blank" rel="noopener">“Saturn 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
+          <li><b>Uranus</b>: <a href="https://science.nasa.gov/resource/uranus-3d-model/" target="_blank" rel="noopener">“Uranus 3D Model”</a> by NASA Visualization Technology Applications and Development (VTAD)</li>
+          <li><b>Neptune</b>: <a href="https://sketchfab.com/3d-models/neptune-947a405a0a4348f9a49ff4bd3ed3cc4b" target="_blank" rel="noopener">“Neptune”</a> by Akshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        </ul>
+        <p class="ack-by">The models were converted from USDZ to glTF for the web, with textures recompressed and the largest scaled down. The converted Mercury model is shared under the same CC BY-SA 4.0 licence.</p>
+      </section>
+
+      <section class="ack-section">
+        <h3>Libraries and fonts</h3>
+        <p>three.js (MIT), Inter and JetBrains Mono (SIL Open Font License 1.1).</p>
+        <p><a href="../licenses.txt">All licence texts</a></p>
+      </section>
+    </div>
+    <div class="ack-actions">
+      <a class="tbtn accent" href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+  </dialog>
+
+  <div class="toast glass" id="toast" role="status" aria-live="polite" popover="manual"></div>
 
   <!-- ============ SMALL-SCREEN GATE (under 768px) ============ -->
   <div class="orr-gate">

@@ -117,9 +117,20 @@ function saveCurrent() {
 // ---------- Toast ----------
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Puts the toast in the top layer, inside the open modal dialog so it isn't inert. */
+function raiseToast() {
+  const node = $('#toast')
+  if (node.matches(':popover-open')) node.hidePopover()
+  ;(document.querySelector('dialog:modal') ?? $('#root')).append(node)
+  node.showPopover()
+}
+
 function toast(message: string) {
   const node = $('#toast')
+  raiseToast()
   node.textContent = message
+  void node.offsetWidth // So the fade starts from the hidden state.
   node.classList.add('show')
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => node.classList.remove('show'), 3000)
@@ -223,28 +234,63 @@ const pickers = [
   picker('#set-rangeYears', 'rangeYears', RANGE_PRESETS.map((years) => [String(years), `± ${years} years`])),
 ]
 
-// ---------- Keyboard and focus ----------
+// ---------- Dialogs ----------
+
+const OVERLAYS = ['date', 'saved', 'settings', 'share', 'about'] as const
+const dialogFor = (name: Exclude<Overlay, 'none'>) => $<HTMLDialogElement>(`#ov-${name}`)
+
+/** Acknowledgements sits on top of Settings, so closing it goes back there. */
+const dismiss = () => open(store.state.overlay === 'about' ? 'settings' : 'none')
 
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || store.state.overlay === 'none') return
-  // Acknowledgements sits on top of Settings, so closing it goes back there.
-  open(store.state.overlay === 'about' ? 'settings' : 'none')
+  event.preventDefault() // Stops the browser closing the dialog behind the store's back.
+  dismiss()
 })
+
+// The date picker isn't modal: pressing anywhere else closes it.
+document.addEventListener('pointerdown', (event) => {
+  if (store.state.overlay === 'date' && !(event.target as Element).closest('#ov-date, #open-date')) open('none')
+})
+
+for (const name of OVERLAYS) {
+  const dialog = dialogFor(name)
+  // Closed by the browser itself, such as by a system back gesture.
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && store.state.overlay === name) dismiss()
+  })
+  if (name === 'date') continue
+  // A click on the backdrop reports the dialog as its target, from outside its box.
+  const onBackdrop = (event: MouseEvent) => {
+    const box = dialog.getBoundingClientRect()
+    const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
+    return event.target === dialog && !inside
+  }
+  let pressed = false
+  dialog.addEventListener('pointerdown', (event) => (pressed = onBackdrop(event)))
+  dialog.addEventListener('click', (event) => {
+    if (pressed && onBackdrop(event)) dismiss()
+  })
+}
 
 let shownOverlay: Overlay = 'none'
 let returnFocus: HTMLElement | null = null
 
-/** Moves focus into an opening overlay and back out when it closes. */
+/** Opens and closes the dialogs to match the state, and returns focus afterwards. */
 function syncOverlay({ overlay }: State) {
-  for (const name of ['date', 'saved', 'settings', 'share', 'about'] as const) $(`#ov-${name}`).hidden = overlay !== name
   if (overlay === shownOverlay) return
-  // Every overlay but the date picker is modal: nothing behind them can be reached.
-  const modal = overlay !== 'none' && overlay !== 'date'
-  for (const id of ['#header', '#orrery-view', '#planet-view', '#footer']) $(id).inert = modal
   if (shownOverlay === 'none') returnFocus = document.activeElement as HTMLElement | null
+  else dialogFor(shownOverlay).close()
   shownOverlay = overlay
   if (overlay === 'none') returnFocus?.focus()
-  else $(`#ov-${overlay} [role="dialog"]`).focus({ preventScroll: true })
+  else {
+    const dialog = dialogFor(overlay)
+    if (overlay === 'date') dialog.show()
+    else dialog.showModal()
+    dialog.focus({ preventScroll: true })
+  }
+  // A message on screen moves with the change, or it would close or be covered with it.
+  if ($('#toast').classList.contains('show')) raiseToast()
 }
 
 // ---------- Rendering ----------
@@ -309,7 +355,8 @@ store.subscribe((state) => {
   for (const render of renderers) render(state)
 })
 darkScheme.addEventListener('change', () => syncChrome(store.state))
-matchMedia('(min-width: 768px)').addEventListener('change', () => store.set({}))
+// Below 768px the app is replaced by a notice, which an open modal dialog would block.
+matchMedia('(min-width: 768px)').addEventListener('change', (event) => store.set(event.matches ? {} : { overlay: 'none' }))
 // Another tab changed the saved dates; keep up, or the next save here would undo it.
 addEventListener('storage', (event) => {
   if (event.key === SAVED_KEY || event.key === null) store.set({ saved: loadSaved() })
