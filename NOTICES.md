@@ -18,7 +18,7 @@ license text in
 
 ## Website
 
-The website in `docs/` also uses these. Their licence texts are published with it in
+The website built from `web/` also uses these. Their licence texts are published with it in
 [`licenses.txt`](web/public/licenses.txt).
 
 - **Astronomy Engine** (JavaScript package `astronomy-engine`, v2.1.19), MIT

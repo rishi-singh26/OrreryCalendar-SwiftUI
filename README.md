@@ -51,17 +51,17 @@ Apart from iCloud sync of your saved dates, the only network request the app mak
 
 ## Web app
 
-A browser version for tablets and computers (768px and wider), with a landing page, lives in [`web/`](web/). It's written in TypeScript and built with [Vite](https://vite.dev) into `docs/`, ready for GitHub Pages.
+A browser version for tablets and computers (768px and wider), with a landing page, lives in [`web/`](web/). It's written in TypeScript and built with [Vite](https://vite.dev) and hosted on GitHub Pages.
 
 ```bash
 cd web
 npm install
 npm run dev      # local development
 npm test         # unit tests
-npm run build    # type-check, then write the site to ../docs
+npm run build    # type-check, then write the site to web/dist
 ```
 
-The build output in `docs/` is committed, so rebuild before committing a change to `web/`. To publish, set the repository's GitHub Pages source to the `main` branch and the `/docs` folder.
+[The workflow](.github/workflows/web.yml) tests, builds and deploys the site when a change to `web/` reaches `main`; it can also be run by hand from the Actions tab. Pull requests labelled `web-app` are tested and built without deploying. Build output isn't committed. Once, in the repository's settings, set **Pages → Source** to **GitHub Actions**.
 
 It computes positions with the same release of Astronomy Engine as the app (its JavaScript package). Settings and saved dates are kept in the browser and don't sync with the app.
 
@@ -92,7 +92,7 @@ Orrery/
 └── Resources/          # Asset catalog, app icons, and 3D models
 AstronomyEngine/        # Vendored Astronomy Engine (Swift package wrapping the C library)
 web/                    # Web app and landing page source (TypeScript, Vite)
-docs/                   # Built website, plus README images in docs/images/
+docs/images/            # README images
 ```
 
 ## Acknowledgments
