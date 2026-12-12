@@ -12,6 +12,9 @@ struct MonthYearSelector: View {
     let minDate: Date
     let maxDate: Date
     
+    /// Bumped when the user picks a month or year, for haptic feedback.
+    @State private var pickCount = 0
+    
     private var calendar: Calendar { UTCDay.calendar }
     
     private var selectedComponents: DateComponents {
@@ -60,19 +63,26 @@ struct MonthYearSelector: View {
             .labelsHidden()
         }
         .pickerStyle(.menu)
+        .hapticTick(pickCount)
     }
     
     private var monthBinding: Binding<Int> {
         Binding(
             get: { selectedComponents.month ?? 1 },
-            set: { selection = date(forYear: selectedComponents.year ?? minYear, month: $0) }
+            set: {
+                pickCount += 1
+                selection = date(forYear: selectedComponents.year ?? minYear, month: $0)
+            }
         )
     }
     
     private var yearBinding: Binding<Int> {
         Binding(
             get: { selectedComponents.year ?? minYear },
-            set: { selection = date(forYear: $0, month: selectedComponents.month ?? 1) }
+            set: {
+                pickCount += 1
+                selection = date(forYear: $0, month: selectedComponents.month ?? 1)
+            }
         )
     }
     

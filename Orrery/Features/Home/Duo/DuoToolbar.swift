@@ -39,12 +39,12 @@ struct DuoToolbar: ToolbarContent {
     var body: some ToolbarContent {
         // Moving through time: the most used actions, so the last to overflow.
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button("Today", systemImage: viewModel.todayCalendarSymbolName(dataController: dataController)) {
+            AppButton("Today", systemImage: viewModel.todayCalendarSymbolName(dataController: dataController)) {
                 viewModel.selectToday(dataController: dataController)
             }
             .disabled(!dataController.isReady || viewModel.isAlreadyOnToday(dataController: dataController))
 
-            Button("Choose Date", systemImage: "calendar") {
+            AppButton("Choose Date", systemImage: "calendar") {
                 // Animated, so an open panel shrinks back to the timeline as the popover opens.
                 withAnimation(animation) {
                     viewModel.controlPresentationState = .datePicker
@@ -61,6 +61,7 @@ struct DuoToolbar: ToolbarContent {
                 )
                 .datePickerStyle(.graphical)
                 .labelsHidden()
+                .hapticTick(viewModel.datePickHapticTrigger)
                 .padding()
                 .frame(minWidth: 320, minHeight: 320)
                 .presentationCompactAdaptation(.popover)
@@ -68,7 +69,7 @@ struct DuoToolbar: ToolbarContent {
 
             if autoPlayEnabled {
                 let isPlaying = viewModel.autoPlay.isPlaying
-                Button(isPlaying ? "Pause Auto Play" : "Start Auto Play", systemImage: isPlaying ? "pause.fill" : "play.fill") {
+                AppButton(isPlaying ? "Pause Auto Play" : "Start Auto Play", systemImage: isPlaying ? "pause.fill" : "play.fill", pausesAutoPlay: false) {
                     withAnimation(animation) {
                         viewModel.toggleAutoPlay(dataController: dataController)
                     }
@@ -82,12 +83,12 @@ struct DuoToolbar: ToolbarContent {
 
         // Keeping and sharing a date.
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button(viewModel.justSaved ? "Saved" : "Save", systemImage: viewModel.justSaved ? "checkmark" : "bookmark") {
+            AppButton(viewModel.justSaved ? "Saved" : "Save", systemImage: viewModel.justSaved ? "checkmark" : "bookmark") {
                 viewModel.save(dataController: dataController, modelContext: modelContext)
             }
             .disabled(!dataController.isReady)
 
-            Button("Saved Dates", systemImage: "list.bullet") {
+            AppButton("Saved Dates", systemImage: "list.bullet") {
                 withAnimation(animation) {
                     viewModel.controlPresentationState = .savedItems
                 }
@@ -103,13 +104,13 @@ struct DuoToolbar: ToolbarContent {
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
 
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button("Planets", systemImage: "globe") {
+            AppButton("Planets", systemImage: "globe") {
                 withAnimation(animation) {
                     viewModel.controlPresentationState = .planets
                 }
             }
 
-            Button("Settings", systemImage: "slider.horizontal.3") {
+            AppButton("Settings", systemImage: "slider.horizontal.3") {
                 withAnimation(animation) {
                     viewModel.controlPresentationState = .settings
                 }

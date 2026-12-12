@@ -110,6 +110,13 @@ final class ContentViewModel {
         )
     }
     
+    /// Call when the user interacts with a button or control (other than Auto Play's own):
+    /// pauses a running auto play if the "Pause Auto Play on interaction" setting is on.
+    func autoPlayInteractionOccurred(behavior: AutoPlayManualChangeBehavior = .persisted) {
+        guard autoPlay.isPlaying, behavior == .pause else { return }
+        autoPlay.stop()
+    }
+    
     /// `startDate + 30 days` / `endDate - 30 days` — cached and recomputed only
     /// when the cached range itself changes (see `handleRangeChange`), since
     /// `isNearRangeEdge` is read every time `selectedDate` changes, including
@@ -184,12 +191,15 @@ final class ContentViewModel {
     /// unrelated scrub to be mistaken for one that should animate.
     private func setSelectedDateAnimated(_ newDate: Date) {
         guard newDate != selectedDate else { return }
-        if autoPlay.isPlaying, AutoPlayManualChangeBehavior.persisted == .pause {
-            autoPlay.stop()
-        }
+        autoPlayInteractionOccurred()
         selectedDate = newDate
         dateChangeAnimationTrigger += 1
     }
+    
+    /// Bumped on every write through `animatedDateBinding` (a user picking a date in a
+    /// date picker — never auto play, which writes `selectedDate` directly) so the
+    /// pickers can give haptic feedback via `hapticTick` without ticking during playback.
+    var datePickHapticTrigger = 0
     
     /// Like `dateBinding`, but for date pickers: routes through
     /// `setSelectedDateAnimated` instead of writing `selectedDate` directly, so
@@ -197,7 +207,10 @@ final class ContentViewModel {
     func animatedDateBinding(dataController: DataController) -> Binding<Date> {
         Binding(
             get: { self.selectedDate },
-            set: { self.setSelectedDateAnimated(dataController.clampedDate($0)) }
+            set: {
+                self.datePickHapticTrigger += 1
+                self.setSelectedDateAnimated(dataController.clampedDate($0))
+            }
         )
     }
     

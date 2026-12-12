@@ -56,6 +56,7 @@ struct SmallScreenControlsBar: View {
                             displayedComponents: .date
                         )
                         .datePickerStyle(.wheel)
+                        .hapticTick(viewModel.datePickHapticTrigger)
                         .padding(.horizontal)
                         .labelsHidden()
                     }

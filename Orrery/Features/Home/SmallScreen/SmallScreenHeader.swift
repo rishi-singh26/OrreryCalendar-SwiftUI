@@ -32,7 +32,7 @@ private struct PlanetsButton: View {
     let action: () -> Void
     
     private var button: some View {
-        Button(action: action) {
+        AppButton(action: action) {
             Text("Planets")
                 .font(.caption)
                 .monospaced()

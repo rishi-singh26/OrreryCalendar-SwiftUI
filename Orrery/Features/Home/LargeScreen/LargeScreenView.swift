@@ -84,6 +84,7 @@ struct LargeScreenView: View {
         // `.includingCurrentState` because the controller is shared across windows: a window
         // opened after it's already ready never sees these values change, so it must
         // seed its selection and range thresholds from the current values on mount.
+        .environment(\.userInteractionHandler, UserInteractionHandler(owner: viewModel) { [viewModel] in viewModel.autoPlayInteractionOccurred() })
         .contentLifecycle(viewModel: viewModel, observing: .includingCurrentState)
         .extendRangeToast(viewModel: viewModel) { presentSettings() }
     }

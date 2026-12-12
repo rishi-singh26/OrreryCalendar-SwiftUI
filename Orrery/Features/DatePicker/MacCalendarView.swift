@@ -116,7 +116,7 @@ struct MacCalendarView: View {
     }
     
     private func monthStepButton(systemName: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        AppButton(action: action) {
             Image(systemName: systemName)
                 .font(.caption.weight(.bold))
                 .frame(width: 22, height: 22)
@@ -156,7 +156,7 @@ struct MacCalendarView: View {
         let isInRange = day >= UTCDay.midnight(of: minDate) && day <= UTCDay.midnight(of: maxDate)
         let dayNumber = calendar.component(.day, from: day)
         
-        Button {
+        AppButton {
             selection = day
         } label: {
             Text("\(dayNumber)")

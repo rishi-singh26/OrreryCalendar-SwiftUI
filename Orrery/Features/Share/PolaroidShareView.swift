@@ -124,6 +124,8 @@ struct PolaroidShareItem: Transferable {
 /// until the share sheet requests the data (see `PolaroidShareItem`), so this view does
 /// no work when its inputs change.
 struct PolaroidShareButton: View {
+    @Environment(\.userInteractionHandler) private var userInteractionHandler
+    @State private var tapCount = 0
     let snapshot: DaySnapshot
     let showOrbits: Bool
     let showLabels: Bool
@@ -139,6 +141,12 @@ struct PolaroidShareButton: View {
         ) {
             Label("Share", systemImage: "square.and.arrow.up")
         }
+        // `ShareLink` isn't a `Button`, so it gets its haptic and Auto Play pause here.
+        .simultaneousGesture(TapGesture().onEnded {
+            tapCount += 1
+            userInteractionHandler()
+        })
+        .hapticTick(tapCount)
     }
     
     private var captionText: String {

@@ -64,6 +64,7 @@ struct SmallScreenView: View {
                 MainContentBuilder(snapshot: snapshot, theme: theme, colorScheme: colorScheme)
             }
         }
+        .environment(\.userInteractionHandler, UserInteractionHandler(owner: viewModel) { [viewModel] in viewModel.autoPlayInteractionOccurred() })
         .contentLifecycle(viewModel: viewModel, observing: .changesOnly)
         .extendRangeToast(viewModel: viewModel) {
             withAnimation(effectiveAnimation) {
@@ -114,7 +115,7 @@ struct SmallScreenView: View {
             
             if autoPlayEnabled {
                 let isPlaying = viewModel.autoPlay.isPlaying
-                GlassButton(circular: true, size: 45, useInteractiveGlass: true) {
+                GlassButton(circular: true, size: 45, useInteractiveGlass: true, pausesAutoPlay: false) {
                     withAnimation(effectiveAnimation) {
                         viewModel.toggleAutoPlay(dataController: dataController)
                     }

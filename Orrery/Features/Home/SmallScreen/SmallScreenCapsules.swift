@@ -16,7 +16,7 @@ struct SmallScreenCalendarCapsule: View {
     var body: some View {
         let isTodayButtonDisabled = !dataController.isReady || viewModel.isAlreadyOnToday(dataController: dataController)
         HStack(spacing: 20) {
-            Button {
+            AppButton {
                 viewModel.selectToday(dataController: dataController)
             } label: {
                 Group {
@@ -33,7 +33,7 @@ struct SmallScreenCalendarCapsule: View {
             .accessibilityLabel("Today")
             .foregroundStyle(isTodayButtonDisabled ? .tertiary : .primary)
             
-            Button {
+            AppButton {
                 withAnimation(viewModel.effectiveAnimation(reduceMotion: reduceMotion)) {
                     viewModel.toggleControlPresentation(.datePicker)
                 }
@@ -69,7 +69,7 @@ struct SmallScreenButtonsCapsule: View {
     var body: some View {
         let animation = viewModel.effectiveAnimation(reduceMotion: reduceMotion)
         HStack(spacing: 20) {
-            Button {
+            AppButton {
                 viewModel.save(dataController: dataController, modelContext: modelContext)
             } label: {
                 Image(systemName: viewModel.justSaved ? "checkmark" : "bookmark")
@@ -80,7 +80,7 @@ struct SmallScreenButtonsCapsule: View {
             .help(viewModel.justSaved ? "Saved" : "Save This View")
             .accessibilityLabel(viewModel.justSaved ? "Saved" : "Save")
             
-            Button {
+            AppButton {
                 withAnimation(animation) {
                     viewModel.toggleControlPresentation(.savedItems)
                 }
@@ -106,7 +106,7 @@ struct SmallScreenButtonsCapsule: View {
                 Image(systemName: "square.and.arrow.up")
             }
             
-            Button {
+            AppButton {
                 withAnimation(animation) {
                     viewModel.toggleControlPresentation(.settings)
                 }

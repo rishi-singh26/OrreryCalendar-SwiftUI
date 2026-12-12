@@ -126,8 +126,9 @@ enum AutoPlayDirection: String, CaseIterable, Identifiable {
     }
 }
 
-/// What a *discrete* manual date change (date picker, Today, saved item) does to a
-/// running auto play. Dragging the scrub timeline always pauses, regardless.
+/// What a user interaction (any button, toggle, picker or date change) does to a
+/// running auto play — backs the "Pause Auto Play on interaction" setting. Dragging
+/// the scrub timeline always pauses, regardless.
 enum AutoPlayManualChangeBehavior: String, CaseIterable, Identifiable {
     case pause, keepPlaying
     
@@ -135,6 +136,12 @@ enum AutoPlayManualChangeBehavior: String, CaseIterable, Identifiable {
     static let defaultBehavior: AutoPlayManualChangeBehavior = .pause
     
     var label: String { self == .pause ? "Pause" : "Keep Playing" }
+    
+    /// The "Pause Auto Play on interaction" toggle's value.
+    var pausesOnInteraction: Bool {
+        get { self == .pause }
+        set { self = newValue ? .pause : .keepPlaying }
+    }
     
     static var persisted: AutoPlayManualChangeBehavior {
         UserDefaults.standard.string(forKey: AppStorageKeys.autoPlayManualChange)

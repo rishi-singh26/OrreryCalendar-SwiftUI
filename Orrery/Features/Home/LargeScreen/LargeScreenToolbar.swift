@@ -27,7 +27,7 @@ struct LargeScreenToolbar: ToolbarContent {
     private var autoPlayButton: some View {
         let isPlaying = viewModel.autoPlay.isPlaying
         
-        return Button {
+        return AppButton(pausesAutoPlay: false) {
             withAnimation(animation) {
                 viewModel.toggleAutoPlay(dataController: dataController)
             }
@@ -44,7 +44,7 @@ struct LargeScreenToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .automatic) {
             if #available(iOS 26.0, macOS 26.0, *) {
-                Button {
+                AppButton {
                     withAnimation(animation) {
                         viewModel.showPlanetsView.toggle()
                     }
@@ -55,7 +55,7 @@ struct LargeScreenToolbar: ToolbarContent {
                 }
                 .buttonStyle(.glassProminent)
             } else {
-                Button {
+                AppButton {
                     withAnimation(animation) {
                         viewModel.showPlanetsView.toggle()
                     }
@@ -72,7 +72,7 @@ struct LargeScreenToolbar: ToolbarContent {
                 autoPlayButton
             }
             
-            Button {
+            AppButton {
                 viewModel.selectToday(dataController: dataController)
             } label: {
                 if #available(iOS 26.0, macOS 26.0, *) {
@@ -86,7 +86,7 @@ struct LargeScreenToolbar: ToolbarContent {
             .accessibilityLabel("Today")
             
             
-            Button {
+            AppButton {
                 viewModel.showDatePicker = true
             } label: {
                 Image(systemName: "calendar")
@@ -99,7 +99,7 @@ struct LargeScreenToolbar: ToolbarContent {
             }
             
             
-            Button {
+            AppButton {
                 viewModel.save(dataController: dataController, modelContext: modelContext)
             } label: {
                 Image(systemName: viewModel.justSaved ? "checkmark" : "bookmark")
@@ -110,7 +110,7 @@ struct LargeScreenToolbar: ToolbarContent {
             .accessibilityLabel(viewModel.justSaved ? "Saved" : "Save")
             
             if DeviceType.isIpad {
-                Button {
+                AppButton {
                     viewModel.showSavedList.toggle()
                 } label: {
                     Image(systemName: "list.bullet")
@@ -125,7 +125,7 @@ struct LargeScreenToolbar: ToolbarContent {
                     .frame(minWidth: 320, idealWidth: 360)
                 }
             } else {
-                Button {
+                AppButton {
                     viewModel.showSavedList.toggle()
                 } label: {
                     Image(systemName: "list.bullet")
@@ -142,7 +142,7 @@ struct LargeScreenToolbar: ToolbarContent {
                 .help("Share This View")
             }
             
-            Button {
+            AppButton {
                 toggleSettings()
             } label: {
                 Image(systemName: "slider.horizontal.3")
@@ -188,6 +188,7 @@ private struct DatePickerPopoverContent: View {
             )
             .datePickerStyle(.graphical)
             .labelsHidden()
+            .hapticTick(viewModel.datePickHapticTrigger)
 #endif
         }
         .padding()
