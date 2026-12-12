@@ -105,6 +105,7 @@ export function createViewer(host: HTMLElement) {
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
   }
   canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return
     reset = null
     canvas.setPointerCapture(event.pointerId)
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -112,6 +113,8 @@ export function createViewer(host: HTMLElement) {
   canvas.addEventListener('pointermove', (event) => {
     const previous = pointers.get(event.pointerId)
     if (!previous) return
+    // A context menu (Ctrl-click) can swallow the release.
+    if (!event.buttons) return void pointers.delete(event.pointerId)
     const before = spread()
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (pointers.size > 1) {
@@ -124,6 +127,7 @@ export function createViewer(host: HTMLElement) {
   const release = (event: PointerEvent) => pointers.delete(event.pointerId)
   canvas.addEventListener('pointerup', release)
   canvas.addEventListener('pointercancel', release)
+  canvas.addEventListener('lostpointercapture', release)
   canvas.addEventListener(
     'wheel',
     (event) => {
@@ -133,6 +137,17 @@ export function createViewer(host: HTMLElement) {
     },
     { passive: false },
   )
+  // Safari on a Mac reports a trackpad pinch as gesture events instead. On iPad they arrive
+  // alongside the touches, which already zoom. Either way the page mustn't zoom.
+  let pinch = 1
+  for (const type of ['gesturestart', 'gesturechange']) {
+    canvas.addEventListener(type, (event) => {
+      event.preventDefault()
+      const { scale } = event as Event & { scale: number }
+      if (type === 'gesturechange' && pointers.size === 0) zoomBy(scale / pinch)
+      pinch = scale
+    })
+  }
 
   return {
     async show(url: string, name: string, isRinged: boolean): Promise<boolean> {

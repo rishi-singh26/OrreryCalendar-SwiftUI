@@ -75,6 +75,7 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
     }))
 
   async function showModel(planet: (typeof PLANETS)[number]) {
+    failed = false
     fallback.style.background = sphere(planet)
     fallback.hidden = false
     try {
@@ -84,7 +85,8 @@ export function createPlanetView(choose: (id: PlanetId) => void, current: () => 
       if (shown) fallback.hidden = true
     } catch (error) {
       console.error(`Could not show the ${planet.name} model`, error)
-      failed = shownPlanet === planet.id
+      // Another planet may have been chosen since; its own load decides.
+      if (shownPlanet === planet.id) failed = true
     }
   }
 

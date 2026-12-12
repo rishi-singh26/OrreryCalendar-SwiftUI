@@ -109,7 +109,9 @@ function saveCurrent() {
   const date = toISODay(day)
   if (saved.some((entry) => entry.date === date)) return toast(`${formatShort(day)} is already saved.`)
   const m = moon(day)
-  const entry = { id: crypto.randomUUID(), date, title: 'Saved view', note: `${m.name}, ${Math.round(m.illumination * 100)}% lit` }
+  // `randomUUID` is missing over plain HTTP, as when testing on a local network.
+  const id = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  const entry = { id, date, title: 'Saved view', note: `${m.name}, ${Math.round(m.illumination * 100)}% lit` }
   setSaved([entry, ...saved])
   toast(`Saved ${formatShort(day)}.`)
 }
@@ -355,8 +357,13 @@ store.subscribe((state) => {
   for (const render of renderers) render(state)
 })
 darkScheme.addEventListener('change', () => syncChrome(store.state))
-// Below 768px the app is replaced by a notice, which an open modal dialog would block.
-matchMedia('(min-width: 768px)').addEventListener('change', (event) => store.set(event.matches ? {} : { overlay: 'none' }))
+// Below 768px the app is replaced by a notice, which an open modal dialog would block and
+// behind which the date shouldn't keep advancing.
+matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+  if (event.matches) return store.set({})
+  stopPlay()
+  store.set({ overlay: 'none' })
+})
 // Another tab changed the saved dates; keep up, or the next save here would undo it.
 addEventListener('storage', (event) => {
   if (event.key === SAVED_KEY || event.key === null) store.set({ saved: loadSaved() })
