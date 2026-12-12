@@ -60,13 +60,14 @@ class InAppNotificationManager: ObservableObject {
     }
     
     // Show in-app notification
+    @discardableResult
     func showNotification(
         title: String? = nil,
         message: String? = nil,
         type: NotificationType = .info,
         timing: NotificationTime = .medium,
         autoDismiss: Bool = false
-    ) {
+    ) -> UUID {
         let notification = InAppNotification(
             title: title,
             message: message,
@@ -79,6 +80,7 @@ class InAppNotificationManager: ObservableObject {
         
         // Add to queue
         notificationQueue.append(notification)
+        return notification.id
     }
     
     func showToast(
@@ -211,6 +213,7 @@ enum NotificationTime: CGFloat {
     case medium = 2.0
     case long = 3.5
     case extraLong = 5
+    case tenSeconds = 10
 }
 
 enum NotificationType {
