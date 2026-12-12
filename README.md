@@ -49,6 +49,24 @@ Apart from iCloud sync of your saved dates, the only network request the app mak
 - **SwiftData** for persisting cached planetary data and saved dates.
 - **[Astronomy Engine](https://github.com/cosinekitty/astronomy)** (vendored, MIT licensed) for on-device astronomical calculations — see [`NOTICES.md`](NOTICES.md) for details.
 
+## Web app
+
+A browser version for tablets and computers (768px and wider), with a landing page, lives in [`web/`](web/). It's written in TypeScript and built with [Vite](https://vite.dev) and hosted on GitHub Pages.
+
+```bash
+cd web
+npm install
+npm run dev      # local development
+npm test         # unit tests
+npm run build    # type-check, then write the site to web/dist
+```
+
+[The workflow](.github/workflows/web.yml) tests, builds and deploys the site when a change to `web/` reaches `main`; it can also be run by hand from the Actions tab. Pull requests labelled `web-app` are tested and built without deploying. Build output isn't committed. Once, in the repository's settings, set **Pages → Source** to **GitHub Actions** and **Pages → Custom domain** to `orrery.rishisingh.in`, and point that domain's DNS at GitHub Pages.
+
+The site includes the [privacy policy](web/privacy-policy.html) and [terms of service](web/terms-of-service.html) for both the web app and the Swift app, which links to them at that domain. Update them, and their effective dates, whenever either app starts handling data differently.
+
+It computes positions with the same release of Astronomy Engine as the app (its JavaScript package). Settings and saved dates are kept in the browser and don't sync with the app.
+
 ## Requirements
 
 - Xcode 26 or later
@@ -75,6 +93,7 @@ Orrery/
 ├── InAppNotification/  # Self-contained in-app notification overlay
 └── Resources/          # Asset catalog, app icons, and 3D models
 AstronomyEngine/        # Vendored Astronomy Engine (Swift package wrapping the C library)
+web/                    # Web app and landing page source (TypeScript, Vite)
 docs/images/            # README images
 ```
 

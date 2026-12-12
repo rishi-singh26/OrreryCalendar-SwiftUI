@@ -1,2 +1,6 @@
 # Xcode per-user state (scheme order, breakpoints, window layout, etc.)
 xcuserdata/
+
+# Web app dependencies and build output
+web/node_modules/
+web/dist/
