@@ -50,10 +50,6 @@ struct DuoControlsPane: View {
     let viewModel: ContentViewModel
     let snapshot: DaySnapshot?
     let theme: ThemeColors
-    /// Set while the panel the timeline card grows into is open.
-    let isTimelineHidden: Bool
-    /// Reports the timeline card's global frame, where the planet panel grows from.
-    let onTimelineFrameChange: (CGRect) -> Void
 
     @AppStorage(AppStorageKeys.moonSizeScrub) private var moonSizeScrub: Double = 0.5
     /// Whether the space above the timeline is wider than tall.
@@ -78,32 +74,13 @@ struct DuoControlsPane: View {
                 isMoonAreaWide = $0
             }
 
-            timeline
-                .padding(.vertical, 8)
-                .glassOrSurface(glass: .tinted(ThemeColors.controlsBarTint), in: .rect(cornerRadius: 24))
-                .clipShape(.rect(cornerRadius: 24))
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onTimelineFrameChange($0) }
-                .opacity(isTimelineHidden ? 0 : 1)
-                .accessibilityHidden(isTimelineHidden)
+            // Room for the timeline, which `DuoPanel` draws over it.
+            Color.clear
+                .frame(height: DuoTimeline.cardHeight)
+                .anchorPreference(key: DuoTimelineSlotKey.self, value: .bounds) { $0 }
                 .padding(.horizontal, 8)
         }
         .padding(.bottom, 8)
-    }
-
-    /// Mounted only once `snapshot` exists, so `ScrubTimelineView`'s one-time positioning
-    /// sees the cached range's real bounds.
-    @ViewBuilder
-    private var timeline: some View {
-        if snapshot != nil {
-            DateScrubTimeline(
-                selectedDate: viewModel.dateBinding(dataController: dataController),
-                minDate: dataController.startDate,
-                maxDate: dataController.endDate,
-                theme: theme
-            )
-        } else {
-            Color.clear.frame(height: 64)
-        }
     }
 }
 

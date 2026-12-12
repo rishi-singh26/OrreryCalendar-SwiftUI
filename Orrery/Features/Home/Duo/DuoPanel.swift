@@ -2,10 +2,11 @@
 //  DuoPanel.swift
 //  Orrery
 //
-//  `DuoScreenView`'s planet details, saved dates and settings, set up like `SmallScreenView`'s
-//  panels: the timeline's glass card grows to cover the screen up to the toolbar, and shrinks
-//  back when closed by its X button. It isn't a sheet, which the system won't make full width.
-//  On the inner display, saved dates and settings take only the trailing side.
+//  `DuoScreenView`'s timeline and its planet details, saved dates and settings, set up like
+//  `SmallScreenView`'s controls bar: one glass card holds the timeline, grows to cover the screen
+//  up to the toolbar with the panel's content inside, and shrinks back when closed by its X
+//  button. It isn't a sheet, which the system won't make full width. On the inner display,
+//  saved dates and settings take only the trailing side.
 //
 
 #if os(iOS)
@@ -22,6 +23,23 @@ extension ControlPresentationState {
     }
 }
 
+/// The timeline card's size, shared by the slot `DuoControlsPane` reserves for it and the
+/// card `DuoPanel` draws there.
+enum DuoTimeline {
+    static let height: CGFloat = 64
+    static let verticalPadding: CGFloat = 8
+    static var cardHeight: CGFloat { height + verticalPadding * 2 }
+}
+
+/// Where `DuoControlsPane` reserves room for the timeline. An anchor, so `DuoPanel` reads it
+/// in the same layout pass and the card never trails its slot when the layout changes.
+struct DuoTimelineSlotKey: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
 @available(iOS 27.1, *)
 struct DuoPanel: View {
     @Environment(DataController.self) private var dataController
@@ -30,8 +48,9 @@ struct DuoPanel: View {
     let viewModel: ContentViewModel
     let theme: ThemeColors
     let colorScheme: ColorScheme
-    /// The timeline card's global frame.
-    let sourceFrame: CGRect
+    let snapshot: DaySnapshot?
+    /// Where the timeline sits in `DuoControlsPane`: the card's frame while no panel is open.
+    let timelineSlot: Anchor<CGRect>?
     /// Narrows the card and docks it on the trailing side. `nil` covers the whole width.
     let width: CGFloat?
 
@@ -42,37 +61,70 @@ struct DuoPanel: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let origin = proxy.frame(in: .global).origin
             let fullFrame = CGRect(origin: .zero, size: proxy.size).insetBy(dx: outerPadding, dy: outerPadding)
             let cardWidth = min(width ?? fullFrame.width, fullFrame.width)
             let cardFrame = CGRect(x: fullFrame.maxX - cardWidth, y: fullFrame.minY, width: cardWidth, height: fullFrame.height)
 
-            // Captured so the card keeps its content while it shrinks away.
             let state = viewModel.controlPresentationState
+            let isOpen = state.isDuoPanel
+            let restFrame = timelineSlot.map { proxy[$0] } ?? .zero
+            let frame = isOpen ? cardFrame : restFrame
 
-            ZStack {
-                if state.isDuoPanel {
-                    // One card for all three, so switching between them only swaps its content.
-                    ZStack {
-                        content(for: state)
-                    }
-                    .glassOrSurface(glass: .tinted(ThemeColors.controlsBarTint), in: panelShape)
-                    .clipShape(panelShape)
-                    // With Reduce Motion there's no growing, so the placement is fixed.
-                    .modifier(CardPlacement(frame: reduceMotion ? cardFrame : nil, isShown: true))
-                    .transition(
-                        reduceMotion
-                        ? viewModel.effectiveTransition(reduceMotion: true)
-                        : .modifier(
-                            active: CardPlacement(frame: sourceFrame.offsetBy(dx: -origin.x, dy: -origin.y), isShown: false),
-                            identity: CardPlacement(frame: cardFrame, isShown: true)
-                        )
-                    )
-                }
+            // Tapping outside the card closes it, as tapping the chart does on the small screen.
+            if isOpen {
+                Color.clear
+                    .contentShape(.rect)
+                    .onTapGesture(perform: close)
+                    .accessibilityHidden(true)
             }
+
+            // Always mounted: opening resizes it, and only its content changes.
+            ZStack {
+                // An overlay, so the timeline's own size doesn't size the card.
+                Color.clear
+                    .overlay(alignment: .topLeading) {
+                        timeline.frame(width: restFrame.width, height: restFrame.height, alignment: .top)
+                    }
+                    .opacity(isOpen ? 0 : 1)
+                    .allowsHitTesting(!isOpen)
+                    .accessibilityHidden(isOpen)
+
+                // One card for all three, so switching between them only swaps its content.
+                content(for: state)
+            }
+            // With Reduce Motion the card changes size at once and only its content fades.
+            .transaction(value: state) { if reduceMotion { $0.animation = viewModel.effectiveAnimation(reduceMotion: true) } }
+            .frame(width: frame.width, height: frame.height)
+            .glassOrSurface(glass: .tinted(ThemeColors.controlsBarTint), in: panelShape)
+            .clipShape(panelShape)
+            // Lays the card's contents out with it while it resizes, not ahead of it.
+            .geometryGroup()
+            .position(x: frame.midX, y: frame.midY)
+            // Until the timeline's slot exists.
+            .opacity(restFrame.isEmpty && !isOpen ? 0 : 1)
+            .transaction(value: frame) { if reduceMotion { $0.animation = nil } }
         }
         // Only the bottom: the other safe area edges keep it clear of the toolbar.
         .ignoresSafeArea(edges: .bottom)
+    }
+
+    /// Mounted only once `snapshot` exists, so `ScrubTimelineView`'s one-time positioning
+    /// sees the cached range's real bounds.
+    @ViewBuilder
+    private var timeline: some View {
+        Group {
+            if snapshot != nil {
+                DateScrubTimeline(
+                    selectedDate: viewModel.dateBinding(dataController: dataController),
+                    minDate: dataController.startDate,
+                    maxDate: dataController.endDate,
+                    theme: theme
+                )
+            } else {
+                Color.clear.frame(height: DuoTimeline.height)
+            }
+        }
+        .padding(.vertical, DuoTimeline.verticalPadding)
     }
 
     @ViewBuilder
@@ -121,27 +173,6 @@ struct DuoPanel: View {
     private func close() {
         withAnimation(viewModel.effectiveAnimation(reduceMotion: reduceMotion)) {
             viewModel.controlPresentationState = .none
-        }
-    }
-}
-
-/// Puts the card at `frame`, blurred and faded out unless `isShown`. A `nil` frame leaves
-/// it where its container puts it.
-private struct CardPlacement: ViewModifier {
-    let frame: CGRect?
-    let isShown: Bool
-
-    func body(content: Content) -> some View {
-        if let frame {
-            content
-                // Lays the card's contents out with it while it resizes, not ahead of it.
-                .geometryGroup()
-                .blur(radius: isShown ? 0 : 10)
-                .opacity(isShown ? 1 : 0)
-                .frame(width: frame.width, height: frame.height)
-                .position(x: frame.midX, y: frame.midY)
-        } else {
-            content
         }
     }
 }
