@@ -48,7 +48,7 @@ struct SavedListView: View {
         // else would silently clamp to a different date.
         let isInCachedRange = dataController.isReady
         && dataController.clampedDate(entry.date) == UTCDay.midnight(of: entry.date)
-        return Button {
+        return AppButton {
             onJumpToDate(entry.date)
             dismiss()
         } label: {
@@ -84,7 +84,7 @@ struct SavedListView: View {
             
             Divider()
             
-            Button(role: .destructive) {
+            AppButton(role: .destructive) {
                 modelContext.delete(entry)
             } label: {
                 Label("Delete", systemImage: "trash")
@@ -92,7 +92,7 @@ struct SavedListView: View {
         })
 #if os(iOS)
         .swipeActions(edge: .trailing) {
-            Button(role: .destructive) {
+            AppButton(role: .destructive) {
                 modelContext.delete(entry)
             } label: {
                 Label("Delete", systemImage: "trash")

@@ -95,6 +95,7 @@ struct DuoScreenView: View {
         }
         // `.includingCurrentState` because this view replaces `SmallScreenView` after
         // launch, possibly once the controller is already ready.
+        .environment(\.userInteractionHandler, UserInteractionHandler(owner: viewModel) { [viewModel] in viewModel.autoPlayInteractionOccurred() })
         .contentLifecycle(viewModel: viewModel, observing: .includingCurrentState)
         .extendRangeToast(viewModel: viewModel) {
             withAnimation(viewModel.effectiveAnimation(reduceMotion: reduceMotion)) {

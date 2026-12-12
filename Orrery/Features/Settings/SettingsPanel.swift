@@ -41,15 +41,19 @@ struct SettingsPanel: View {
                 Toggle(isOn: $showOrbits) {
                     Label("Show Orbits", systemImage: "circle.circle")
                 }
+                .settingChangeFeedback(showOrbits)
                 Toggle(isOn: $showLabels) {
                     Label("Planet Labels", systemImage: "circle")
                 }
+                .settingChangeFeedback(showLabels)
                 Toggle(isOn: $showSunHalo) {
                     Label("Sun Halo", systemImage: "sun.max.circle")
                 }
+                .settingChangeFeedback(showSunHalo)
                 Toggle(isOn: $showMoonSizeScrubber) {
                     Label("Moon Size Control", systemImage: "moonphase.first.quarter")
                 }
+                .settingChangeFeedback(showMoonSizeScrubber)
                 Picker(selection: $appearanceMode) {
                     Label("System", systemImage: "iphone.gen2").tag(AppearanceMode.system)
                     Label("Light", systemImage: "sun.max").tag(AppearanceMode.light)
@@ -62,6 +66,7 @@ struct SettingsPanel: View {
                             .foregroundStyle(.primary)
                     }
                 }
+                .settingChangeFeedback(appearanceMode)
             }
             .tint(.accentColor)
             
@@ -69,6 +74,7 @@ struct SettingsPanel: View {
                 Toggle(isOn: $autoPlayEnabled) {
                     Label("Enable Auto Play", systemImage: "play.fill")
                 }
+                .settingChangeFeedback(autoPlayEnabled, pausesAutoPlay: false)
                 
                 if autoPlayEnabled {
                     Picker(selection: $autoPlayRate) {
@@ -78,6 +84,7 @@ struct SettingsPanel: View {
                     } label: {
                         Label("Speed", systemImage: autoPlayRate.speedSystemName)
                     }
+                    .settingChangeFeedback(autoPlayRate, pausesAutoPlay: false)
                     
                     Picker(selection: $autoPlayDirection) {
                         ForEach(AutoPlayDirection.allCases) { direction in
@@ -86,19 +93,17 @@ struct SettingsPanel: View {
                     } label: {
                         Label("Direction", systemImage: autoPlayDirection.systemImage)
                     }
+                    .settingChangeFeedback(autoPlayDirection, pausesAutoPlay: false)
                     
-                    Picker(selection: $autoPlayManualChange) {
-                        ForEach(AutoPlayManualChangeBehavior.allCases) { behavior in
-                            Text(behavior.label).tag(behavior)
-                        }
-                    } label: {
-                        Label("When I change the date", systemImage: "calendar")
+                    Toggle(isOn: $autoPlayManualChange.pausesOnInteraction) {
+                        Label("Pause Auto Play on interaction", systemImage: "hand.tap")
                     }
+                    .settingChangeFeedback(autoPlayManualChange, pausesAutoPlay: false)
                 }
             } header: {
                 Text("Auto Play")
             } footer: {
-                Text("Shows a Play button that moves the date automatically. Dragging the timeline always pauses; the last option applies to the date picker, Today and saved views. Playback stops at the end of the cached range.")
+                Text("Shows a Play button that moves the date automatically. With \"Pause Auto Play on interaction\" on, tapping any button or changing a control pauses it. Dragging the timeline always pauses. Playback stops at the end of the cached range.")
             }
             .tint(.accentColor)
             
@@ -110,14 +115,16 @@ struct SettingsPanel: View {
                 } label: {
                     Label("Boundary Ticks", systemImage: "lines.measurement.horizontal.aligned.bottom")
                 }
+                .settingChangeFeedback(boundaryTickFrequency)
                 
                 Toggle(isOn: $hapticsEnabled) {
                     Label("Haptic Feedback", systemImage: "lightspectrum.horizontal")
                 }
+                .settingChangeFeedback(hapticsEnabled)
             } header: {
                 Text("Scrubber")
             } footer: {
-                Text("Vibration feedback when scrubbing dates and switching tabs.")
+                Text("Vibration feedback when scrubbing dates, tapping buttons, switching tabs and swiping app icons.")
             }
             .tint(.accentColor)
             
@@ -125,6 +132,7 @@ struct SettingsPanel: View {
                 Toggle(isOn: $syncPlanetDetailDate) {
                     Label("Sync Planet Detail Date", systemImage: "calendar.circle")
                 }
+                .settingChangeFeedback(syncPlanetDetailDate)
             } header: {
                 Text("Planet Detail")
             } footer: {
@@ -147,6 +155,7 @@ struct SettingsPanel: View {
                     Label("Extend range", systemImage: "minus.plus.lines.measurement.horizontal.aligned.bottom")
                 }
                 .disabled(dataController.isComputing)
+                .settingChangeFeedback(rangeYears)
                 
                 if dataController.isComputing {
                     HStack(spacing: 8) {
@@ -162,7 +171,7 @@ struct SettingsPanel: View {
                         Text(error)
                             .font(.footnote)
                             .foregroundStyle(ThemeColors.errorText)
-                        Button("Retry") {
+                        AppButton("Retry") {
                             applyRange(toYears: rangeYears)
                         }
                         .disabled(dataController.isComputing)
@@ -176,7 +185,7 @@ struct SettingsPanel: View {
             
 #if os(iOS)
             Section("App Icon") {
-                Button {
+                AppButton {
                     showIconPicker.toggle()
                 } label: {
                     HStack {

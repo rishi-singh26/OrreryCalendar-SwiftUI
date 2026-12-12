@@ -78,6 +78,8 @@ struct AppIconPicker: View {
             .scrollIndicators(.hidden)
             .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
             .scrollPosition(id: $activeIcon)
+            // One tick as each icon snaps into place; `nil` is a transient scroll state.
+            .hapticFeedback(trigger: activeIcon) { _, newIcon in newIcon != nil }
             .safeAreaPadding(.horizontal, (size.width - iconSize) / 2)
             .overlay(alignment: .top) {
                 IndicatorView()
@@ -191,7 +193,7 @@ struct AppIconPicker: View {
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             
-            Button {
+            AppButton {
                 if let activeIcon { apply(activeIcon) }
             } label: {
                 Text(isActive ? "Currently Active" : "Activate App Icon")
@@ -267,7 +269,7 @@ fileprivate extension View {
     @Previewable @State var showPicker: Bool = false
     NavigationStack {
         List {
-            Button("Change App Icon") {
+            AppButton("Change App Icon") {
                 showPicker.toggle()
             }
         }

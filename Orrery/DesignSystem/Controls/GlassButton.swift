@@ -16,6 +16,7 @@ struct GlassButton<Label: View>: View {
     let circular: Bool
     let size: CGFloat
     let useInteractiveGlass: Bool
+    let pausesAutoPlay: Bool
     let action: () -> Void
     
     // MARK: - Initialiser 1: Icon Only (Circular)
@@ -23,6 +24,7 @@ struct GlassButton<Label: View>: View {
         systemName: String,
         size: CGFloat = 50.0,
         useInteractiveGlass: Bool = true,
+        pausesAutoPlay: Bool = true,
         action: @escaping () -> Void
     ) where Label == EmptyView {
         self.systemName = systemName
@@ -30,6 +32,7 @@ struct GlassButton<Label: View>: View {
         self.circular = true
         self.size = DeviceType.isMac ? size - 15 : size
         self.useInteractiveGlass = useInteractiveGlass
+        self.pausesAutoPlay = pausesAutoPlay
         self.action = action
     }
     
@@ -38,6 +41,7 @@ struct GlassButton<Label: View>: View {
         circular: Bool = false,
         size: CGFloat = 50.0,
         useInteractiveGlass: Bool = true,
+        pausesAutoPlay: Bool = true,
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
     ) {
@@ -46,6 +50,7 @@ struct GlassButton<Label: View>: View {
         self.circular = circular
         self.size = DeviceType.isMac ? size - 15 : size
         self.useInteractiveGlass = useInteractiveGlass
+        self.pausesAutoPlay = pausesAutoPlay
         self.action = action
     }
     
@@ -63,7 +68,7 @@ struct GlassButton<Label: View>: View {
     }
     
     var buildButton: some View {
-        Button(action: action) {
+        AppButton(pausesAutoPlay: pausesAutoPlay, action: action) {
             Group {
                 if let systemName, label == nil {
                     Image(systemName: systemName)

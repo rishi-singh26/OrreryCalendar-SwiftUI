@@ -43,7 +43,7 @@ struct InAppActionToastView: View {
                 notificationManager.removeNotification(notification.id)
             }
             
-            Button {
+            AppButton {
                 notification.action?.perform()
                 notificationManager.removeNotification(notification.id)
             } label: {
