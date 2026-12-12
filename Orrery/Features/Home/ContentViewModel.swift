@@ -200,7 +200,7 @@ final class ContentViewModel {
     
     /// Bumped on every write through `animatedDateBinding` (a user picking a date in a
     /// date picker — never auto play, which writes `selectedDate` directly) so the
-    /// pickers can give haptic feedback via `hapticTick` without ticking during playback.
+    /// pickers can give haptic feedback via `clickHapticTick` without ticking during playback.
     var datePickHapticTrigger = 0
     
     /// Like `dateBinding`, but for date pickers: routes through

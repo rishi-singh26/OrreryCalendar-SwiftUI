@@ -20,8 +20,9 @@ struct GlassSegmentedControl: View {
     // Tracks the tab nearest the scroll view center on every scroll geometry
     // update, independent of `activeIndex`'s programmatic-scroll guard, so
     // haptics fire for every tab crossed during both a drag and a tap-driven
-    // animated scroll.
+    // animated scroll. On macOS only the drag ticks; the click is already felt.
     @State private var hapticIndex: Int?
+    @State private var hapticCount = 0
     // Cached from `tabs`, recomputed only when a tab's measured size actually
     // changes (see onGeometryChange below) rather than on every scroll frame.
     @State private var cachedSnapPoints: [CGFloat] = []
@@ -119,6 +120,9 @@ struct GlassSegmentedControl: View {
                 $0.contentOffset.x + $0.contentInsets.leading
             } action: { oldValue, newValue in
                 if let index = cachedSnapPoints.closestSnapPointIndex(newValue) {
+                    if let hapticIndex, hapticIndex != index, !isSilentScroll {
+                        hapticCount += 1
+                    }
                     hapticIndex = index
                 }
                 // While a scroll we triggered programmatically (initial position, or a
@@ -157,9 +161,7 @@ struct GlassSegmentedControl: View {
                 }
             }
         }
-        .hapticFeedback(trigger: hapticIndex) { oldValue, newValue in
-            oldValue != nil && newValue != nil && oldValue != newValue
-        }
+        .hapticTick(hapticCount)
         .frame(height: 40)
         .task {
             if activeIndex == nil {
@@ -179,6 +181,16 @@ struct GlassSegmentedControl: View {
                 }
             }
         }
+    }
+    
+    /// Whether tabs passing the center should not tick: on macOS, during a scroll started
+    /// by a click or an outside `selection` change, unless the user has taken it over.
+    private var isSilentScroll: Bool {
+#if os(macOS)
+        programmaticScrollTargetX != nil && scrollPhase != .interacting && scrollPhase != .decelerating
+#else
+        false
+#endif
     }
     
     @ViewBuilder

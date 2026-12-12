@@ -98,6 +98,17 @@ extension View {
         hapticFeedback(trigger: trigger) { $0 != $1 }
     }
     
+    /// `hapticTick` for controls operated by a tap or click (buttons, toggles, pickers).
+    /// A no-op on macOS, where the trackpad or mouse click is already felt.
+    @ViewBuilder
+    func clickHapticTick<T: Equatable>(_ trigger: T) -> some View {
+#if os(macOS)
+        self
+#else
+        hapticTick(trigger)
+#endif
+    }
+    
     /// The single entry point for app-generated haptics: a light impact when `trigger`
     /// changes and `condition(old, new)` holds, suppressed when the user has turned off
     /// "Haptic Feedback" in Settings. Don't call `.sensoryFeedback` directly.

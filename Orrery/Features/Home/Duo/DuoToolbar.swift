@@ -61,7 +61,7 @@ struct DuoToolbar: ToolbarContent {
                 )
                 .datePickerStyle(.graphical)
                 .labelsHidden()
-                .hapticTick(viewModel.datePickHapticTrigger)
+                .clickHapticTick(viewModel.datePickHapticTrigger)
                 .padding()
                 .frame(minWidth: 320, minHeight: 320)
                 .presentationCompactAdaptation(.popover)
