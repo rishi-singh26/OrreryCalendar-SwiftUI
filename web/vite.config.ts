@@ -15,6 +15,7 @@ export default defineConfig({
         app: path('app/index.html'),
         privacy: path('privacy-policy.html'),
         terms: path('terms-of-service.html'),
+        acknowledgements: path('acknowledgements.html'),
       },
     },
   },
