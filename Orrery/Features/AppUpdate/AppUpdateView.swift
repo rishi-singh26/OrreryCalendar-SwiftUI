@@ -67,7 +67,6 @@ struct AppUpdateView: View {
                         .padding(.vertical, 4)
                 }
                 .prominentGlassButtonStyle()
-                .buttonBorderShape(.capsule)
                 .keyboardShortcut(.defaultAction)
 
                 AppButton(role: .cancel) {
@@ -79,10 +78,11 @@ struct AppUpdateView: View {
                         .padding(.vertical, 5)
                 }
                 .buttonStyle(.borderless)
+                .controlSize(.large)
                 .keyboardShortcut(.cancelAction)
             }
-            .controlSize(.large)
-            .padding(.horizontal, 20)
+            // The same inset as the app icon picker's button.
+            .padding(.horizontal, 30)
             .padding(.vertical, 10)
         }
         .fontDesign(.rounded)
