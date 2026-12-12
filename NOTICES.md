@@ -15,3 +15,13 @@ to each noting the pinned tag. To update to a newer release, re-fetch both files
 from the desired tag and update the comment, this notice, and the version and
 license text in
 [`AcknowledgementsView.swift`](Orrery/Features/Acknowledgements/AcknowledgementsView.swift).
+
+## Website
+
+The website in `docs/` also uses these. Their licence texts are published with it in
+[`licenses.txt`](web/public/licenses.txt).
+
+- **Astronomy Engine** (JavaScript package `astronomy-engine`, v2.1.19), MIT
+- **three.js**, MIT, https://github.com/mrdoob/three.js
+- **Inter**, SIL Open Font License 1.1, https://github.com/rsms/inter
+- **JetBrains Mono**, SIL Open Font License 1.1, https://github.com/JetBrains/JetBrainsMono
