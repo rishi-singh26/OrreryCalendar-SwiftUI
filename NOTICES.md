@@ -19,7 +19,8 @@ license text in
 ## Website
 
 The website built from `web/` also uses these. Their licence texts are published with it in
-[`licenses.txt`](web/public/licenses.txt).
+[`licenses.txt`](web/public/licenses.txt). The site's
+[acknowledgements page](web/acknowledgements.html) credits the same work and the 3D models below, so keep it in step.
 
 - **Astronomy Engine** (JavaScript package `astronomy-engine`, v2.1.19), MIT
 - **three.js**, MIT, https://github.com/mrdoob/three.js

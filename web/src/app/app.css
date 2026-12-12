@@ -1,5 +1,9 @@
 /* Orrery web app. Tokens and controls come from the design's shared stylesheet. */
-body { margin: 0; }
+/* The page behind the app, which Safari shows around the status bar and toolbar. Each colour is
+   the base of that theme's `--bg`. The app fills the window, so it shouldn't bounce either. */
+html { background-color: #F8DDC2; overscroll-behavior: none; }
+html:has(.orr.dark) { background-color: #140C06; }
+body { margin: 0; background-color: inherit; }
 [hidden] { display: none !important; }
 
 .orr {

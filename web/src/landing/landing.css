@@ -1,35 +1,75 @@
+/* Colours used by the inline styles. The dark values follow tempbox.rishisingh.in's
+   backgrounds (#171717, #1F1F1F, #262626, #333336) and switch with the system. */
+:root{
+  color-scheme:light dark;
+  --page:#FBFBFD; --page-alt:#FBFBFD; --band:#F5F5F7; --card:#fff; --panel:#F5F5F7; --chip:#F5F5F7; --line:#D2D2D7;
+  --deep:#0B0B0C; --deep-card:#1C1C1E; --ink-card:#1D1D1F;
+  --ink:#1D1D1F; --ink-2:#515154; --ink-3:#6E6E73; --body:#424245; --warm-ink:#5A4636; --on-ink:#fff; --chip-ink:#3A3A3C;
+  --accent-text:#C2410C; --accent-text-hover:#9A3412;
+  --nav-bg:rgba(251,251,253,0.78); --nav-line:rgba(0,0,0,0.07);
+  --glow-hero:rgba(255,196,150,0.35); --web-glow-1:rgba(255,174,133,0.55); --web-glow-2:rgba(249,212,122,0.45); --web-base:#FFF6EC;
+  --warm-1:#FFAE85; --warm-2:#FFF5E8; --warm-3:#F9D47A; --warm-base:#F8DDC2;
+  --track-1:#FFF4E8; --track-2:#FDE7CC; --tick:rgba(106,82,66,0.45);
+  /* The browser mock, in the web app's own colours. */
+  --win:#fff; --win-bar:#F2F2F4; --win-line:#E3E3E6; --win-field:#fff;
+  --m-ink:#20140B; --m-ink-2:#4F3B2C; --m-ink-3:#6A5242;
+  --m-chip:rgba(255,250,244,0.7); --m-glass:rgba(255,250,244,0.6); --m-selected:#fff; --m-tint:rgba(70,40,15,0.07); --m-line:rgba(70,40,15,0.12); --m-border:rgba(70,40,15,0.1);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page:#171717; --page-alt:#1F1F1F; --band:#1F1F1F; --card:#262626; --panel:#262626; --chip:#333336; --line:#333336;
+    --deep:#171717; --deep-card:#262626; --ink-card:#262626;
+    --ink:#F5F5F7; --ink-2:#D1D1D6; --ink-3:#A1A1A6; --body:#D1D1D6; --warm-ink:#D1D1D6; --on-ink:#171717; --chip-ink:#D1D1D6;
+    --accent-text:#FB8A4F; --accent-text-hover:#FFA879;
+    --nav-bg:rgba(23,23,23,0.8); --nav-line:rgba(255,255,255,0.1);
+    --glow-hero:rgba(234,88,12,0.2); --web-glow-1:rgba(122,46,11,0.55); --web-glow-2:rgba(74,52,16,0.45); --web-base:#171717;
+    --warm-1:#7A2E0B; --warm-2:#2C2116; --warm-3:#4A3410; --warm-base:#140C06;
+    --track-1:#2C2116; --track-2:#1F160D; --tick:rgba(224,207,191,0.35);
+    --win:#1C1C1E; --win-bar:#2A2A2C; --win-line:#3A3A3C; --win-field:#1C1C1E;
+    --m-ink:#FBF2E8; --m-ink-2:#E0CFBF; --m-ink-3:#BCA692;
+    --m-chip:rgba(255,236,218,0.10); --m-glass:rgba(255,236,218,0.07); --m-selected:rgba(36,24,15,0.96); --m-tint:rgba(255,232,210,0.08); --m-line:rgba(255,232,210,0.12); --m-border:rgba(255,232,210,0.1);
+  }
+  /* SVG shapes in the mock, whose colours are attributes. */
+  .browser [fill="#2A1B10"]{fill:#F5EADF}
+  .browser [fill="#2A1E14"]{fill:#0E0904}
+  .browser [fill="#EFE7DA"]{fill:#EDE4D6}
+  .browser [stroke="rgba(50,28,12,0.3)"]{stroke:rgba(255,222,190,0.28)}
+  /* The black App Store button would otherwise merge into the page. */
+  .btn-black{box-shadow:inset 0 0 0 1px #48484A}
+}
 html{scroll-behavior:smooth}
-body{margin:0;background:#FBFBFD}
-a{color:#C2410C;text-decoration:none}a:hover{color:#9A3412}
+body{margin:0;background:var(--page)}
+a{color:var(--accent-text);text-decoration:none}a:hover{color:var(--accent-text-hover)}
 .lp *{box-sizing:border-box}
 .lp :focus-visible{outline:2px solid #EA580C;outline-offset:3px}
-.navlink{color:#1D1D1F;opacity:.82;font-size:13px}.navlink:hover{opacity:1;color:#1D1D1F}
+.navlink{color:var(--ink);opacity:.82;font-size:13px}.navlink:hover{opacity:1;color:var(--ink)}
 .btn-accent{background:#C2410C;color:#fff}.btn-accent:hover{background:#A9380A;color:#fff}
 .btn-black{background:#000;color:#fff}.btn-black:hover{background:#1D1D1F;color:#fff}
 .btn-ghost:hover{text-decoration:underline}
 .shot{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.shot:hover{transform:translateY(-6px)}
 .lp section,.lp header{scroll-margin-top:52px}
-.faq{border-bottom:1px solid #D2D2D7}
+.faq{border-bottom:1px solid var(--line)}
 .faq-q{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;cursor:pointer;list-style:none;font-size:19px;font-weight:600;letter-spacing:-0.015em}
 .faq-q::-webkit-details-marker{display:none}
-.faq-q:hover{color:#000}
+.faq-q:hover{color:var(--ink)}
 .faq-q svg{flex:none;transition:transform .25s}
 .faq[open] .faq-q svg{transform:rotate(45deg)}
-.faq p{margin:-6px 0 24px;max-width:64ch;font-size:17px;line-height:1.55;color:#6E6E73}
-/* Privacy policy and terms of service */
-.legal{max-width:760px;margin:0 auto;padding:72px clamp(20px,4vw,56px) 104px;font-size:17px;line-height:1.6;color:#424245;overflow-wrap:break-word}
-.legal h1{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif;font-size:clamp(36px,5vw,56px);line-height:1.05;font-weight:700;letter-spacing:-0.035em;color:#1D1D1F}
-.legal .updated{margin:14px 0 40px;font-size:15px;color:#6E6E73}
-.legal h2{margin:48px 0 14px;padding-top:28px;border-top:1px solid #D2D2D7;font-size:23px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#1D1D1F;scroll-margin-top:52px}
-.legal h3{margin:28px 0 8px;font-size:17px;font-weight:600;color:#1D1D1F}
+.faq p{margin:-6px 0 24px;max-width:64ch;font-size:17px;line-height:1.55;color:var(--ink-3)}
+/* Privacy policy, terms of service and acknowledgements */
+.legal{max-width:760px;margin:0 auto;padding:72px clamp(20px,4vw,56px) 104px;font-size:17px;line-height:1.6;color:var(--body);overflow-wrap:break-word}
+.legal h1{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif;font-size:clamp(36px,5vw,56px);line-height:1.05;font-weight:700;letter-spacing:-0.035em;color:var(--ink)}
+.legal .updated{margin:14px 0 40px;font-size:15px;color:var(--ink-3)}
+.legal h2{margin:48px 0 14px;padding-top:28px;border-top:1px solid var(--line);font-size:23px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:var(--ink);scroll-margin-top:52px}
+.legal h3{margin:28px 0 8px;font-size:17px;font-weight:600;color:var(--ink)}
 .legal p,.legal ul{margin:0 0 16px}
 .legal ul{padding-left:22px}
 .legal li{margin-bottom:8px}
 .legal a{text-decoration:underline;text-underline-offset:2px}
-.legal strong{color:#1D1D1F;font-weight:600}
-.legal .summary{padding:20px 24px;border-radius:18px;background:#F5F5F7}
+.legal strong{color:var(--ink);font-weight:600}
+.legal .summary{padding:20px 24px;border-radius:18px;background:var(--band)}
 .legal .summary ul{margin:0}
 .legal .summary li:last-child{margin:0}
+.legal pre{margin:0 0 16px;padding:20px 24px;border-radius:18px;background:var(--band);font:13px/1.6 'SF Mono','JetBrains Mono',ui-monospace,Menlo,monospace;white-space:pre-wrap}
 @media (max-width: 900px){
   .g2{grid-template-columns:1fr !important;gap:40px !important}
   .g2 .first-sm{order:-1}
