@@ -42,7 +42,7 @@ private struct SettingChangeFeedbackModifier<Value: Equatable>: ViewModifier {
     
     func body(content: Content) -> some View {
         content
-            .hapticTick(value)
+            .clickHapticTick(value)
             .onChange(of: value) {
                 if pausesAutoPlay { userInteractionHandler() }
             }
@@ -50,8 +50,8 @@ private struct SettingChangeFeedbackModifier<Value: Equatable>: ViewModifier {
 }
 
 extension View {
-    /// Haptic (gated by the Haptic Feedback setting) whenever `value` changes, plus an
-    /// optional Auto Play pause. For Toggles, Pickers and DatePickers.
+    /// Haptic (gated by the Haptic Feedback setting; not on macOS) whenever `value`
+    /// changes, plus an optional Auto Play pause. For Toggles, Pickers and DatePickers.
     func settingChangeFeedback<Value: Equatable>(_ value: Value, pausesAutoPlay: Bool = true) -> some View {
         modifier(SettingChangeFeedbackModifier(value: value, pausesAutoPlay: pausesAutoPlay))
     }

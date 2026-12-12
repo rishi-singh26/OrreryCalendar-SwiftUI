@@ -146,7 +146,7 @@ struct PolaroidShareButton: View {
             tapCount += 1
             userInteractionHandler()
         })
-        .hapticTick(tapCount)
+        .clickHapticTick(tapCount)
     }
     
     private var captionText: String {

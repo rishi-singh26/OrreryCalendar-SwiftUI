@@ -63,7 +63,7 @@ struct MonthYearSelector: View {
             .labelsHidden()
         }
         .pickerStyle(.menu)
-        .hapticTick(pickCount)
+        .clickHapticTick(pickCount)
     }
     
     private var monthBinding: Binding<Int> {

@@ -2,9 +2,10 @@
 //  AppButton.swift
 //  Orrery
 //
-//  A `Button` that gives haptic feedback (gated by the Haptic Feedback setting) and
-//  reports a user interaction, which pauses Auto Play when the user has that setting
-//  on. Use it instead of `Button` everywhere in the app.
+//  A `Button` that gives haptic feedback (gated by the Haptic Feedback setting; not
+//  on macOS, where the click is already felt) and reports a user interaction, which
+//  pauses Auto Play when the user has that setting on. Use it instead of `Button`
+//  everywhere in the app.
 //
 
 import SwiftUI
@@ -40,7 +41,7 @@ struct AppButton<Label: View>: View {
         } label: {
             label()
         }
-        .hapticTick(tapCount)
+        .clickHapticTick(tapCount)
     }
 }
 

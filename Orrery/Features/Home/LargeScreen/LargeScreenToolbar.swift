@@ -188,7 +188,7 @@ private struct DatePickerPopoverContent: View {
             )
             .datePickerStyle(.graphical)
             .labelsHidden()
-            .hapticTick(viewModel.datePickHapticTrigger)
+            .clickHapticTick(viewModel.datePickHapticTrigger)
 #endif
         }
         .padding()
