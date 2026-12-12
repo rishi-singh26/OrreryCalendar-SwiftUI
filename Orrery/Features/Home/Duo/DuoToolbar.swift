@@ -45,7 +45,10 @@ struct DuoToolbar: ToolbarContent {
             .disabled(!dataController.isReady || viewModel.isAlreadyOnToday(dataController: dataController))
 
             Button("Choose Date", systemImage: "calendar") {
-                viewModel.controlPresentationState = .datePicker
+                // Animated, so an open panel shrinks back to the timeline as the popover opens.
+                withAnimation(animation) {
+                    viewModel.controlPresentationState = .datePicker
+                }
             }
             .disabled(!dataController.isReady)
             // Anchored to its button; stays a popover on the compact outer display too.

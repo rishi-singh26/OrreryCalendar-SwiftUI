@@ -29,7 +29,6 @@ struct DuoScreenView: View {
     @AppStorage(AppStorageKeys.autoPlayEnabled) private var autoPlayEnabled = true
 
     @State private var viewModel = ContentViewModel()
-    @State private var timelineFrame = CGRect.zero
     @State private var isInnerDisplay = false
 
     /// Width of the saved dates and settings panel on the inner display.
@@ -52,7 +51,7 @@ struct DuoScreenView: View {
                         // Side by side, the chart gets the larger share.
                         .splitArrangementLayoutRatio(idealHorizontal: 0.58)
                 } secondary: {
-                    DuoControlsPane(viewModel: viewModel, snapshot: snapshot, theme: theme, isTimelineHidden: state.isDuoPanel) { timelineFrame = $0 }
+                    DuoControlsPane(viewModel: viewModel, snapshot: snapshot, theme: theme)
                         // Stacked, the controls get the height they need and the chart the rest.
                         .splitArrangementLayoutSize(minHeight: DuoControlsPane.minStackedHeight, idealHeight: DuoControlsPane.minStackedHeight)
                 }
@@ -72,8 +71,8 @@ struct DuoScreenView: View {
                 .opacity(isContentCovered ? 0 : 1)
                 .accessibilityHidden(isContentCovered)
                 // Inside the navigation stack, so the panel stops at the toolbar.
-                .overlay {
-                    DuoPanel(viewModel: viewModel, theme: theme, colorScheme: colorScheme, sourceFrame: timelineFrame, width: panelWidth)
+                .overlayPreferenceValue(DuoTimelineSlotKey.self) { timelineSlot in
+                    DuoPanel(viewModel: viewModel, theme: theme, colorScheme: colorScheme, snapshot: snapshot, timelineSlot: timelineSlot, width: panelWidth)
                 }
                 // The background runs under the bars and camera; content stays in the safe area.
                 .background { BackgroundView().ignoresSafeArea() }
